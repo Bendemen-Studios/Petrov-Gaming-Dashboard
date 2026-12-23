@@ -1,4 +1,4 @@
-# Petrov Gaming Dashboard — VPS Edition v1.3.0 — Gamescom Center
+# Petrov Gaming Dashboard — VPS Edition v1.4.0 — Intelligent Gaming Assistant
 
 Een zelfstandige Nederlandse, privé-webapp met dezelfde dashboardindeling als het bestaande ChatGPT-dashboard. De server gebruikt Node.js 22.13+ (22.24 aanbevolen), SQLite en een eventueel bestaande lokale Ollama-server. Geen OpenAI-API-key, npm-package-download of cloudhosting nodig voor de kernapp. De optionele claimer vereist Playwright en Chromium. Internet is wel vereist voor live winkel- en nieuwsgegevens. De bestaande ChatGPT-site en vier berichten blijven onveranderd; deze VPS draait onafhankelijk.
 
@@ -12,6 +12,33 @@ Een zelfstandige Nederlandse, privé-webapp met dezelfde dashboardindeling als h
 - Gamescom: de officiële voucherpagina wordt gecontroleerd. De beschikbaarheid per ticketoptie, losse tickets en live datum-specifieke hotelprijzen zijn niet betrouwbaar via een eenvoudige websiteparser; voeg die handmatig toe met datum, prijs, voorwaarden en bron. Geen verzonnen voorraad.
 - Ramageddon: prijsmetingen voor het RAM-onderdeel uit de catalogus plus nieuwsfeeds; aanvullende consumer-DDR5 benchmarks kunnen via catalog.json worden toegevoegd.
 - Claim CSV van Free Game Claimer wordt op de privé-VPS opgeslagen en tussen apparaten gedeeld. Bestaande browserclaims uit v1.0.0 worden bij openen van dezelfde origin samengevoegd zonder de originele lokale kopie te verwijderen. Automatische claims via de optionele VPS-worker staan standaard uit.
+
+## Nieuw in v1.4.0 — Intelligent Gaming Assistant
+
+- **Prijsanalyse:** de assistent analyseert de volledige opgeslagen Steam-wensenlijst per gekozen valuta (EUR of UAH, niet omgerekend) en de geverifieerde hardwaremetingen. De prijsverandering en laagste prijs zijn uitsluitend berekend uit maximaal 90 meetdagen vóór/tot de laatste meting. Bij onvoldoende geschiedenis of een oude meting geeft de app geen stellig aankoopadvies. Hardwareprijzen zijn productprijzen vóór verzending; alleen bestelbare of beschikbare waarnemingen tellen mee.
+- **Persoonlijke aanbevelingen:** stel een gamebudget per gekozen valuta, minimale korting, genres/interesses en dagelijkse briefing in. Budget/korting en wishlistvolgorde zijn deterministische filters; genres en interesses dienen als context voor Ollama, niet als geverifieerde metadata. De analyse toont ook opgeslagen releasedatums, hardware-upgradebudget en Gamescom-budget.
+- **Vraag Ollama:** zoekt over de volledige opgeslagen wishlist en selecteert relevante matches, plus een begrensde context van recente briefings en analyses. De lokale AI heeft geen toegang tot winkelaccounts, tools, shell, aankopen, claims of webbrowser. Een wachtrij beperkt gelijktijdige Ollama-verzoeken; bij drukte of storing blijven de feitelijke analyses beschikbaar. AI-advies is geen prijsvoorspelling.
+- **Dagelijkse AI-briefing:** na de eerste afgeronde dagelijkse briefing wordt één extra persoonlijke samenvatting opgeslagen. De bestaande vier dagelijkse updates veranderen niet. Je kunt deze functie uitschakelen of handmatig opnieuw genereren. Een mislukte hergeneratie overschrijft geen bestaande succesvolle briefing. Nieuwe gegevens staan onder `assistant/*` in dezelfde SQLite-database.
+
+### Beveiligde ChatGPT-koppeling (optioneel, read-only)
+
+Een aparte MCP stdio-server leest alleen de opgeslagen analyses, hardwareprijzen, Steam-wishlistzoekresultaten en recente AI-briefings. Ook budgetsamenvattingen en claimtotaal kunnen in de overzichtstool zichtbaar zijn. Deze gegevens zijn privé; maak de plugin alleen beschikbaar voor de bedoelde persoon/workspace. De nieuwe server draait uitsluitend als lokaal stdio-proces en opent geen poort. De bestaande dashboard-MCP route is onafhankelijk en bevat schrijfacties; gebruik die **niet** voor de nieuwe ChatGPT-koppeling.
+
+De verbinding is voorbereid maar nog niet met jouw ChatGPT-account geactiveerd. OpenAI Secure MCP Tunnel vereist een passende workspace/Platform-configuratie en autorisatie. Volg de officiële [Secure MCP Tunnel-documentatie](https://developers.openai.com/api/docs/guides/secure-mcp-tunnels). Geen tokens naar GitHub of chat kopiëren.
+
+1. Zet op de VPS in je bestaande `.env` de opt-in `ASSISTANT_MCP_ENABLED=1`. Houd de bestanden en database onder dezelfde beschermde servicegebruiker.
+2. Installeer de officiële `tunnel-client` volgens de Platform-tunnelinstellingen. Maak een private tunnel met de benodigde workspace- en runtime-rechten. Gebruik de lokaal beveiligde runtime-key zoals beschreven in de officiële handleiding; deze app vraagt niet om een OpenAI-sleutel.
+3. Configureer de tunnel voor **stdio**, met als MCP-opdracht (pas installatiepad aan):
+
+   ```bash
+   node --env-file-if-exists=/opt/petrov-gaming/.env /opt/petrov-gaming/assistant-mcp.mjs
+   ```
+
+   Gebruik rechtstreeks Node (geen npm-uitvoer op stdout). Controleer de tunnel via `tunnel-client doctor` en start hem volgens de officiële handleiding. De database wordt geopend in read-only modus; de MCP-server kan geen data aanpassen.
+4. In ChatGPT Plugins: voeg een private custom MCP-server toe, kies **Tunnel**, selecteer de ingestelde tunnel en controleer de toolmetadata. Deel hem niet publiek. Test `gaming_summary` en `find_game`. Pas na een geslaagde toolcall is de daadwerkelijke koppeling klaar.
+5. Als de verbinding niet meer nodig is, stop de tunnel-client en zet `ASSISTANT_MCP_ENABLED=0`. De VPS-dashboardfuncties blijven onafhankelijk.
+
+De app gebruikt geen OpenAI-API voor lokale AI. Bij een externe ChatGPT-toolcall worden de geselecteerde resultaten via de tunnel naar ChatGPT doorgegeven; dat is geen uitsluitend lokale verwerking. Gebruik de nieuwe read-only ingang, niet de historische schrijf-API.
 
 ## Nieuw in v1.3.0 — Gamescom Center
 
@@ -94,15 +121,15 @@ Open **Auto Claimer**. Kies Epic/Steam, een interval (1/6/12/24 uur) en zet de p
 - **Instellingen:** persoonlijke standaard Steam-valuta, startpagina, alle prijsalarmen in-/uitschakelen, links naar de bestaande lijstnamen en bronnenstatus. Geen wijzigingen in het bestaande schema van .env.
 - Alle nieuwe data staan onder aparte `smart/*`-sleutels in dezelfde SQLite-database. Geen reset, geen destructive migratie, geen extra npm-packages. Bestaande API-routes en vier briefings zijn behouden.
 
-## Upgraden vanaf v1.0.0, v1.1.0, v1.2.0 of v1.2.1 (bestaande VPS)
+## Upgraden vanaf v1.0.0 t/m v1.3.0 (bestaande VPS)
 
 Dit is een upgrade, geen nieuwe installatie. Download of clone de nieuwe broncode in een **aparte map**. De openbare GitHub-repository bevat geen persoonlijke `catalog.json`, `seed.json`, `seed-steam.json`, `private-defaults.json`, `.env` of database. De privé-ZIP bevat de oorspronkelijke privéseedbestanden voor een eventuele eerste installatie. Op een bestaande VPS is de database leidend.
 
 ```bash
 # Haal de openbare broncode naar een aparte map op (of pak de ZIP daar uit).
-git clone https://github.com/Bendemen-Studios/Petrov-Gaming-Dashboard.git /tmp/petrov-v130
-SRC=/tmp/petrov-v130
-# Voor de ZIP: SRC=/tmp/petrov-v130/petrov-gaming-vps
+git clone https://github.com/Bendemen-Studios/Petrov-Gaming-Dashboard.git /tmp/petrov-v140
+SRC=/tmp/petrov-v140
+# Voor de ZIP: SRC=/tmp/petrov-v140/petrov-gaming-vps
 
 # Stop ook de optionele claimer als die draait, vóór de databasebackup:
 # pm2 stop petrov-claimer
@@ -115,7 +142,7 @@ umask 077
 tar -czf "$HOME/petrov-gaming-backup-$(date +%Y%m%d-%H%M%S).tar.gz" .
 
 # Installeer alleen programmabestanden; bewaar .env, data en eigen catalogus.
-cp "$SRC"/{server.mjs,logic.mjs,smart.mjs,upgrade.mjs,gamescom.mjs,collectors.mjs,storage.mjs,dashboard.html,package.json,README.md,.gitignore} .
+cp "$SRC"/{server.mjs,logic.mjs,smart.mjs,upgrade.mjs,gamescom.mjs,assistant.mjs,assistant-mcp.mjs,collectors.mjs,storage.mjs,dashboard.html,package.json,README.md,.gitignore} .
 mkdir -p claimer
 cp "$SRC"/claimer/{core.mjs,discovery.mjs,browser.mjs,worker.mjs,package.json} claimer/
 cp "$SRC"/deploy/claimer.ecosystem.cjs deploy/

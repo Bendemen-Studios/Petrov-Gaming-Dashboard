@@ -79,6 +79,11 @@ test('HTTP server auth, source data, same origin, Ollama request and manual hist
  assert.equal((await fetch(base+'/api/gamescom/plan',{method:'POST',headers:apiHeaders,body:JSON.stringify({...gc.plan,budget:800})})).status,200);
  assert.equal((await(await fetch(base+'/api/gamescom',{headers})).json()).plan.budget,800);
 
+ const ai=await (await fetch(base+'/api/assistant/analysis',{headers})).json();assert.equal(ai.preferences.currency,'EUR');
+ assert.equal((await fetch(base+'/api/assistant/preferences',{method:'POST',headers:{...apiHeaders,origin:'https://untrusted.example'},body:JSON.stringify(ai.preferences)})).status,403);
+ assert.equal((await fetch(base+'/api/assistant/preferences',{method:'POST',headers:apiHeaders,body:JSON.stringify({...ai.preferences,currency:'UAH'})})).status,200);
+ const ab=await (await fetch(base+'/api/assistant/briefing',{method:'POST',headers:apiHeaders,body:'{}'})).json();assert.equal(ab.briefing.text,'Testantwoord uit lokale AI');
+
 });
 test('upgrade starts against existing v1.0.0 store without replacing records',async t=>{
  const dir=fs.mkdtempSync(path.join(os.tmpdir(),'petrov-upgrade-')),dbPath=path.join(dir,'dashboard.sqlite');
