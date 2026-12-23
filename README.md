@@ -1,4 +1,4 @@
-# Petrov Gaming Dashboard — VPS Edition v1.2.1 — Free Game Claimer (beta)
+# Petrov Gaming Dashboard — VPS Edition v1.3.0 — Gamescom Center
 
 Een zelfstandige Nederlandse, privé-webapp met dezelfde dashboardindeling als het bestaande ChatGPT-dashboard. De server gebruikt Node.js 22.13+ (22.24 aanbevolen), SQLite en een eventueel bestaande lokale Ollama-server. Geen OpenAI-API-key, npm-package-download of cloudhosting nodig voor de kernapp. De optionele claimer vereist Playwright en Chromium. Internet is wel vereist voor live winkel- en nieuwsgegevens. De bestaande ChatGPT-site en vier berichten blijven onveranderd; deze VPS draait onafhankelijk.
 
@@ -12,6 +12,18 @@ Een zelfstandige Nederlandse, privé-webapp met dezelfde dashboardindeling als h
 - Gamescom: de officiële voucherpagina wordt gecontroleerd. De beschikbaarheid per ticketoptie, losse tickets en live datum-specifieke hotelprijzen zijn niet betrouwbaar via een eenvoudige websiteparser; voeg die handmatig toe met datum, prijs, voorwaarden en bron. Geen verzonnen voorraad.
 - Ramageddon: prijsmetingen voor het RAM-onderdeel uit de catalogus plus nieuwsfeeds; aanvullende consumer-DDR5 benchmarks kunnen via catalog.json worden toegevoegd.
 - Claim CSV van Free Game Claimer wordt op de privé-VPS opgeslagen en tussen apparaten gedeeld. Bestaande browserclaims uit v1.0.0 worden bij openen van dezelfde origin samengevoegd zonder de originele lokale kopie te verwijderen. Automatische claims via de optionele VPS-worker staan standaard uit.
+
+## Nieuw in v1.3.0 — Gamescom Center
+
+De Gamescom-pagina is uitgebreid met vijf onderdelen: Overzicht, Tickets, Hotels, Reisplanning en Budget. De bestaande briefings blijven beschikbaar.
+
+- **Gamescom 2027:** 23–29 augustus 2027, publiek 26–29 augustus; Opening Night Live op 24 augustus in de LANXESS arena. Bron: [officiële Gamescom-site](https://www.gamescom.global/en), gecontroleerd 23 december 2026. De standaard reisdata 25–29 augustus dienen alleen als bewerkbaar voorbeeld, niet als reservering.
+- **Automatische bronmonitor** op de bestaande vier dagelijkse tijdstippen (10:00, 12:00, 20:00, 22:00 Nederlandse tijd). De officiële ticket-, voucher-, evenement- en hotelpagina worden onafhankelijk van de prijsbriefing gecontroleerd. De eerste succesvolle controle is de nulmeting. Nieuwe of verdwenen relevante tekstsignalen geven één melding in het bestaande meldingencentrum; bij een niet-leesbare bron blijft de laatste geldige waarneming bewaard. Handmatig controleren kan maximaal eenmaal per vijf minuten. Tekstsignalen zijn geen bewijs dat een bepaald ticket of hotel nog te boeken is.
+- **Ticketmonitor:** bewaar een gedateerde meting van losse tickets, dagtickets en bundels met aanbieder, prijs per persoon, status, voorwaarden en exacte bron. Een nieuwe handmatige beschikbaarheidsmelding geeft een notificatie. Prijzen/voorraad van niet-openbare ticketshops worden niet verzonnen of automatisch geboekt.
+- **Hotelvergelijking:** voeg een gecontroleerde totale hotelprijs toe voor de specifieke periode, gasten en kamers, inclusief belasting- en toeslagstatus, annuleringsvoorwaarden, aanbieder en bron. Historie per vergelijkbare offerte blijft bewaard. Alleen dezelfde reisdata en bezetting worden vergeleken; bekende all-in prijzen en beschikbare opties krijgen voorrang. Een nieuwe passende beschikbare all-in meting op of onder de ingestelde hoteldoelprijs triggert een melding. Onbekende kosten worden niet als nul behandeld. Een bronmonitor vervangt geen datum-specifieke hotelprijs-API; live hotelprijzen moeten voorlopig handmatig worden ingevoerd of door een afzonderlijke geautoriseerde bron naar de API worden geïmporteerd.
+- **Reisplanning:** vertrekplaats, reisdata, vervoer, gasten, kamers, dagplanning met lokale tijden en links naar officiële treinplanners en routezoekopdracht. Geen live route-ETA, reserveringen of automatische aankopen.
+- **Budget:** groepstotalen voor tickets, hotel, vervoer, eten/drinken en overig. Koppel een specifieke prijsmeting of voer een handmatige kostenschatting in. Ticketprijs per persoon wordt met het aantal gasten vermenigvuldigd; gebruik handmatige totale ticketkosten wanneer verschillende tickets nodig zijn. Een hotelmeting voor afwijkende reisdata of bezetting telt niet mee. Onvolledige en verouderde metingen worden expliciet gemarkeerd.
+- Alle gegevens zijn in nieuwe `gamescom/*` SQLite-sleutels opgeslagen; oudere Gamescom-briefings, wensenlijsten, claims, pc-configuratie, prijsalarmen en andere gegevens blijven intact.
 
 ## Nieuw in v1.2.1 — VPS Free Game Claimer (beta)
 
@@ -82,16 +94,18 @@ Open **Auto Claimer**. Kies Epic/Steam, een interval (1/6/12/24 uur) en zet de p
 - **Instellingen:** persoonlijke standaard Steam-valuta, startpagina, alle prijsalarmen in-/uitschakelen, links naar de bestaande lijstnamen en bronnenstatus. Geen wijzigingen in het bestaande schema van .env.
 - Alle nieuwe data staan onder aparte `smart/*`-sleutels in dezelfde SQLite-database. Geen reset, geen destructive migratie, geen extra npm-packages. Bestaande API-routes en vier briefings zijn behouden.
 
-## Upgraden vanaf v1.0.0, v1.1.0 of v1.2.0 (bestaande VPS)
+## Upgraden vanaf v1.0.0, v1.1.0, v1.2.0 of v1.2.1 (bestaande VPS)
 
 Dit is een upgrade, geen nieuwe installatie. Download of clone de nieuwe broncode in een **aparte map**. De openbare GitHub-repository bevat geen persoonlijke `catalog.json`, `seed.json`, `seed-steam.json`, `private-defaults.json`, `.env` of database. De privé-ZIP bevat de oorspronkelijke privéseedbestanden voor een eventuele eerste installatie. Op een bestaande VPS is de database leidend.
 
 ```bash
 # Haal de openbare broncode naar een aparte map op (of pak de ZIP daar uit).
-git clone https://github.com/Bendemen-Studios/Petrov-Gaming-Dashboard.git /tmp/petrov-v121
-SRC=/tmp/petrov-v121
-# Voor de ZIP: SRC=/tmp/petrov-v121/petrov-gaming-vps
+git clone https://github.com/Bendemen-Studios/Petrov-Gaming-Dashboard.git /tmp/petrov-v130
+SRC=/tmp/petrov-v130
+# Voor de ZIP: SRC=/tmp/petrov-v130/petrov-gaming-vps
 
+# Stop ook de optionele claimer als die draait, vóór de databasebackup:
+# pm2 stop petrov-claimer
 # Kies één procesbeheerder:
 pm2 stop petrov-gaming
 # OF: sudo systemctl stop petrov-gaming
@@ -101,7 +115,7 @@ umask 077
 tar -czf "$HOME/petrov-gaming-backup-$(date +%Y%m%d-%H%M%S).tar.gz" .
 
 # Installeer alleen programmabestanden; bewaar .env, data en eigen catalogus.
-cp "$SRC"/{server.mjs,logic.mjs,smart.mjs,upgrade.mjs,collectors.mjs,storage.mjs,dashboard.html,package.json,README.md,.gitignore} .
+cp "$SRC"/{server.mjs,logic.mjs,smart.mjs,upgrade.mjs,gamescom.mjs,collectors.mjs,storage.mjs,dashboard.html,package.json,README.md,.gitignore} .
 mkdir -p claimer
 cp "$SRC"/claimer/{core.mjs,discovery.mjs,browser.mjs,worker.mjs,package.json} claimer/
 cp "$SRC"/deploy/claimer.ecosystem.cjs deploy/
@@ -110,6 +124,7 @@ npm test
 # Ga alleen verder als alle tests slagen.
 
 pm2 restart petrov-gaming
+# Indien de claimer voorheen actief was: pm2 restart petrov-claimer
 pm2 logs petrov-gaming --lines 50
 # OF: sudo systemctl start petrov-gaming
 ```
@@ -171,7 +186,7 @@ Zet PUBLIC_ORIGIN in .env op de definitieve HTTPS URL en herstart PM2. Gebruik d
 
 Vul je eigen 17-cijferige SteamID in bij STEAM_ID in .env (in de privé-ZIP is een persoonlijke standaard beschikbaar). Zet eventueel de twee door jou gedeelde Megekko-links in .env (MEGEKKO_LIST_45024 en MEGEKKO_LIST_53757); de app probeert ze dagelijks te synchroniseren. Een geblokkeerde, lege of onvolledig leesbare lijst vervangt nooit de bestaande lijst. Voor nieuwe producten worden unieke fabrikantcode en productlink gecontroleerd; voeg alternatieve webshops met exacte productlink toe in catalog.json; zet PREFER_FILE_CATALOG=1 voor één herstart en daarna terug op 0. De openbare repository bevat een lege catalog.example.json; kopieer deze als catalog.json en voeg desgewenst exacte producten toe. In de privé-ZIP is de eerdere persoonlijke catalogus behouden. Een voorbeeld van een productobject: {"sku":"123456","mpn":"EXACT-MPN","list":"45024","name":"Onderdeel","category":"Hardware","reference":null,"sources":[{"shop":"Winkel","url":"https://example.com/product"}]}. Nieuwe modellen kunnen ook via dat bestand worden toegevoegd. Niet alle nieuwe webshops hebben gestructureerde productinformatie; voeg dan alleen na verificatie handmatig een gedateerde aanbieding toe via de API, zie hieronder. Automatische bronnen kunnen wijzigen of blokkeren; geen omzeiling.
 
-Steam-wensenlijst: publieke Steam endpoints IWishlistService/GetWishlist en IStoreBrowseService/GetItems; Epic: openbare promotiefeed; GamerPower API: extra kandidaat-giveaways, als ongeverifieerd gelabeld; nieuws: SCS, Steam en hardware/RAM feeds waar beschikbaar. Gamescom: officiële merch/voucherpagina; hotelprijzen alleen via handmatige geverifieerde bron. Geen scraping achter een login.
+Steam-wensenlijst: publieke Steam endpoints IWishlistService/GetWishlist en IStoreBrowseService/GetItems; Epic: openbare promotiefeed; GamerPower API: extra kandidaat-giveaways, als ongeverifieerd gelabeld; nieuws: SCS, Steam en hardware/RAM feeds waar beschikbaar. Gamescom: officiële ticket-, voucher-, evenement- en hotelpagina; datum-specifieke hotelprijzen alleen via geverifieerde metingen. Geen scraping achter een login.
 
 ## 6. API, import en back-up
 

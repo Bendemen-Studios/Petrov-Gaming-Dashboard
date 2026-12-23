@@ -74,6 +74,11 @@ test('HTTP server auth, source data, same origin, Ollama request and manual hist
  assert.equal((await fetch(base+'/api/claimer/check',{method:'POST',headers:{...apiHeaders,origin:'https://untrusted.example'},body:'{}'})).status,403);
  assert.equal((await fetch(base+'/api/claimer/check',{method:'POST',headers:apiHeaders,body:'{}'})).status,200);
 
+ const gc=await (await fetch(base+'/api/gamescom',{headers})).json();assert.equal(gc.event.year,2027);
+ assert.equal((await fetch(base+'/api/gamescom/plan',{method:'POST',headers:{...apiHeaders,origin:'https://untrusted.example'},body:JSON.stringify(gc.plan)})).status,403);
+ assert.equal((await fetch(base+'/api/gamescom/plan',{method:'POST',headers:apiHeaders,body:JSON.stringify({...gc.plan,budget:800})})).status,200);
+ assert.equal((await(await fetch(base+'/api/gamescom',{headers})).json()).plan.budget,800);
+
 });
 test('upgrade starts against existing v1.0.0 store without replacing records',async t=>{
  const dir=fs.mkdtempSync(path.join(os.tmpdir(),'petrov-upgrade-')),dbPath=path.join(dir,'dashboard.sqlite');

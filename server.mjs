@@ -7,6 +7,7 @@ import {createStore} from './storage.mjs';
 import {createSmart} from './smart.mjs';
 import {createUpgrade} from './upgrade.mjs';
 import {createClaimerApi} from './claimer/core.mjs';
+import {createGamescom} from './gamescom.mjs';
 import core,{sku,refreshSteam,priceSave,priceRead,read,validate,key,getObject,amsterdamDay} from './logic.mjs';
 import {epicGames,collectPrices,collectRSS,gamescomCheck,fetchText,stamp,syncWishlists,discoverGiveaways} from './collectors.mjs';
 
@@ -51,6 +52,7 @@ await seed();
 const smart=createSmart(env.UPDATES,()=>config);
 const upgrade=createUpgrade(env,()=>config);
 const claimer=createClaimerApi(env.UPDATES);
+const gamescom=createGamescom(env.UPDATES);
 env.onPricesChanged=(kind,date)=>{try{smart.evaluate(kind,date)}catch(e){console.error('Prijsalarmcontrole mislukt:',e.message)}};
 let running=null,pricesRunning=null;
 async function priceCycle(date=amsterdamDay(),force=false){
@@ -124,7 +126,7 @@ async function runBrief(date,slot,force=false){
 }
 function nowNL(){const d=new Date();return{date:amsterdamDay(),time:new Intl.DateTimeFormat('en-GB',{timeZone:'Europe/Amsterdam',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).format(d)}}
 function nextJob(){const {date,time}=nowNL(),slot=slots.filter(s=>s<=time).at(-1);return{date,slot}}
-async function tick(){const {date,slot}=nextJob();if(slot&&!running)try{await runBrief(date,slot)}catch(e){console.error('Briefing niet voltooid:',e.message)}}
+async function tick(){const {date,slot}=nextJob();if(slot)gamescom.monitor(date+'/'+slot).catch(e=>console.error('Gamescom-monitor:',e.message));if(slot&&!running)try{await runBrief(date,slot)}catch(e){console.error('Briefing niet voltooid:',e.message)}}
 const interval=process.env.DISABLE_SCHEDULER==='1'?null:setInterval(tick,20000);
 if(interval){setTimeout(tick,1000).unref()}
 const digest=s=>createHash('sha256').update(s).digest();
@@ -135,6 +137,7 @@ async function handle(req){
  if(path.startsWith('/api/smart/'))return smart.route(req);
  if(path==='/api/upgrade')return upgrade.route(req);
  if(path.startsWith('/api/claimer'))return claimer.route(req);
+ if(path.startsWith('/api/gamescom'))return gamescom.route(req);
  if(path==='/api/discover'&&req.method==='GET')return json(await getObject(env,'discover/latest.json',{date:null,items:[]}));
  if(path==='/api/catalog'&&req.method==='GET')return json({products:config.map(({sources,...p})=>p),wishlistUrl:wishlistUrl()});
  if(path==='/api/health'&&req.method==='GET')return json({ok:true,model,origin:baseOrigin,scheduler:!!interval,priceStatus:await getObject(env,'jobs/prices/'+amsterdamDay(),null),running:!!running});
