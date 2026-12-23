@@ -148,34 +148,6 @@ async function read(env){
  const rows=await Promise.all(keys.map(async k=>{const o=await env.UPDATES.get(k);return o?o.json():null}));return rows.filter(Boolean);
 }
 const json=(x,status=200)=>Response.json(x,{status,headers:{'cache-control':'private, no-store','x-content-type-options':'nosniff'}});
-const content=x=>({content:[{type:'text',text:JSON.stringify(x)}]});
-async function rpc(req,env){
- let body;try{const raw=await req.text();if(raw.length>16000)return json({error:'Request too large'},413);body=JSON.parse(raw)}catch{return json({jsonrpc:'2.0',id:null,error:{code:-32700,message:'Parse error'}},400)}
- if(!body||typeof body!=='object'||Array.isArray(body))return json({jsonrpc:'2.0',id:null,error:{code:-32600,message:'Invalid request'}},400);
- const respond=x=>json({jsonrpc:'2.0',id:body.id??null,result:x});
- if(body.method==='server/discover')return respond({supportedVersions:['2026-07-28'],capabilities:{tools:{}}});
- if(body.method==='initialize')return respond({protocolVersion:body.params?.protocolVersion??'2026-07-28',capabilities:{tools:{}},serverInfo:{name:'gaming-command-center',version:'1.4.0'}});
- if(body.method?.startsWith('notifications/'))return new Response(null,{status:202});
- if(body.method==='tools/list')return respond({tools:[...tools,...priceTools,...steamTools]});
- if(body.method==='tools/call'){
-  try{
-   if(body.params?.name==='refresh_steam_wishlist')return respond(content(await refreshSteam(env)));
-   if(body.params?.name==='read_steam_wishlist_status'){
-    const v=await getObject(env,'steam/latest.json',null);
-    return respond(content(v?{date:v.date,count:v.items.length,deals:v.items.filter(x=>x.eur?.discount||x.uah?.discount).sort((a,b)=>(b.eur?.discount||0)-(a.eur?.discount||0)).slice(0,12)}:{count:0}));
-   }
-   if(body.params?.name==='read_price_comparison')return respond(content({offers:await priceRead(env)}));
-   if(body.params?.name==='save_price_comparison')return respond(content(await priceSave(env,body.params.arguments)));
-   if(body.params?.name==='read_gaming_updates')return respond(content({updates:await read(env)}));
-   if(body.params?.name==='save_gaming_update'){
-    const update=validate(body.params.arguments);await env.UPDATES.put(key(update),JSON.stringify(update),{httpMetadata:{contentType:'application/json'}});
-    return respond(content({saved:true,date:update.date,slot:update.slot,total:update.items.length}));
-   }
-   return respond({...content({error:'Unknown tool'}),isError:true});
-  }catch(e){return respond({...content({error:e.message}),isError:true})}
- }
- return json({jsonrpc:'2.0',id:body.id??null,error:{code:-32601,message:'Method not found'}});
-}
 export default {async fetch(req,env){
  const p=new URL(req.url).pathname;
  // The owner-private Sites dispatcher authenticates browser, Site-app, and supported service requests.
@@ -188,7 +160,6 @@ export default {async fetch(req,env){
  if(p==='/api/history/hardware'&&req.method==='GET')return historyRoute(req,env,'hardware');
  if(p==='/api/list-names')return namesRoute(req,env);
  if(p==='/api/prices'&&req.method==='GET'){try{return json({offers:await priceRead(env)})}catch{return json({error:'Prices unavailable'},503)}}
- if(p==='/mcp'&&req.method==='POST')return rpc(req,env);
  if(p==='/api/updates'&&req.method==='GET'){try{return json({updates:await read(env)})}catch{return json({error:'Feed unavailable'},503)}}
  if(p==='/'&&req.method==='GET')return new Response(env.PAGE,{headers:{'content-type':'text/html; charset=utf-8','cache-control':'private, no-store','x-content-type-options':'nosniff','referrer-policy':'no-referrer'}});
  return new Response('Not found',{status:404});

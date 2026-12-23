@@ -1,3 +1,4 @@
+import {libraryStats} from './library.mjs';
 import {randomUUID} from 'node:crypto';
 import {amsterdamDay,quarantinedOffer} from './logic.mjs';
 import {budgetSummary as upgradeBudget,compatibility} from './upgrade.mjs';
@@ -38,7 +39,7 @@ export function analyse(read,catalog=[],today=amsterdamDay(),prefs={...defaults}
  const releases=s.items.filter(x=>n(x.release)&&x.release>0&&x.release*1000>=Date.parse(today)&&x.release*1000<=Date.parse(today)+90*86400000).sort((a,b)=>a.release-b.release).slice(0,20).map(x=>({id:x.id,name:x.name,date:new Date(x.release*1000).toISOString().slice(0,10)}));
  const build=read('upgrade/build.json',{budget:null,current:{},planned:{}}),trip={...defaultPlan,...read('gamescom/plan',{})};
  const ub=upgradeBudget(build,offers,today),tb=tripBudget(trip,read('gamescom/tickets',[]),read('gamescom/hotels',[]));
- return {generatedAt:new Date().toISOString(),date:today,steamDate:s.date,wishlistCount:s.items.length,steam,hardware,releases,upgrade:{budget:ub.budget,total:ub.knownTotal,remaining:ub.remaining,complete:ub.complete,conflicts:compatibility(build).filter(x=>x.status==='conflict').map(x=>x.label)},gamescom:{budget:trip.budget,total:tb.total,remaining:tb.remaining,unknown:tb.unknown},claimCount:read('smart/claims',[]).length};
+ return {generatedAt:new Date().toISOString(),date:today,steamDate:s.date,wishlistCount:s.items.length,steam,hardware,releases,upgrade:{budget:ub.budget,total:ub.knownTotal,remaining:ub.remaining,complete:ub.complete,conflicts:compatibility(build).filter(x=>x.status==='conflict').map(x=>x.label)},gamescom:{budget:trip.budget,total:tb.total,remaining:tb.remaining,unknown:tb.unknown},library:libraryStats(read('library/games',[])),claimCount:read('smart/claims',[]).length};
 }
 export function contextSummary(a,prefs,query=''){
  // Query matches the full analysed wishlist rather than arbitrarily taking the first 15 entries.
@@ -46,7 +47,7 @@ export function contextSummary(a,prefs,query=''){
  const pick=(xs,max)=>{const ranked=xs.map((x,i)=>({x,i,score:tokens.filter(t=>x.name.toLowerCase().includes(t)).length})).sort((a,b)=>b.score-a.score||a.i-b.i);return ranked.slice(0,max).map(y=>y.x)};
  return {...a,steam:pick(a.steam,12),hardware:pick(a.hardware,10),preferences:prefs};
 }
-export function createAssistant(store,catalog,callOllama,readUpdates){
+export function createAssistant(store,catalog,callOllama,readUpdates,providerStatus=()=>({provider:'ollama',configured:true})){
  const db=store.db,get=db.prepare('SELECT v FROM kv WHERE k=?'),put=db.prepare('INSERT INTO kv(k,v) VALUES(?,?) ON CONFLICT(k) DO UPDATE SET v=excluded.v');
  const read=(k,f)=>{const r=get.get(k);return r?JSON.parse(r.v):f},write=(k,v)=>put.run(k,JSON.stringify(v));
  const prefs=()=>({...defaults,...read('assistant/preferences',{})});
@@ -66,9 +67,9 @@ export function createAssistant(store,catalog,callOllama,readUpdates){
   inFlight=(async()=>{
    const facts=contextSummary(analysis(),prefs());
    let text='',error=null;
-   try{text=(await ask('Schrijf mijn dagelijkse gamingbriefing: beste wishlist-deals binnen mijn voorkeuren, prijsbewegingen, hardware, releases en Gamescom-budget. Benoem ontbrekende metingen.')).slice(0,5000)}
-   catch{error='Ollama niet bereikbaar. De feitelijke analyses blijven beschikbaar.'}
-   const item={id:randomUUID(),date:day,createdAt:new Date().toISOString(),text,error,facts:{steamDate:facts.steamDate,wishlistCount:facts.wishlistCount,steam:facts.steam.slice(0,5),hardware:facts.hardware.slice(0,5),releases:facts.releases.slice(0,5),upgrade:facts.upgrade,gamescom:facts.gamescom,claimCount:facts.claimCount}};
+   try{text=(await ask('Schrijf mijn dagelijkse gamingbriefing: beste wishlist-deals binnen mijn voorkeuren, prijsbewegingen, hardware, releases, gamingbibliotheek/backlog en Gamescom-budget. Benoem ontbrekende metingen.')).slice(0,5000)}
+   catch{error='AI niet bereikbaar of quota bereikt. De feitelijke analyses blijven beschikbaar.'}
+   const item={id:randomUUID(),date:day,provider:providerStatus().provider,createdAt:new Date().toISOString(),text,error,facts:{steamDate:facts.steamDate,wishlistCount:facts.wishlistCount,steam:facts.steam.slice(0,5),hardware:facts.hardware.slice(0,5),releases:facts.releases.slice(0,5),upgrade:facts.upgrade,gamescom:facts.gamescom,claimCount:facts.claimCount,library:facts.library}};
    // Keep a previous successful briefing if a manual rerun fails.
    const rows=history();const prev=rows.find(x=>x.date===day);
    if(error&&prev&&!prev.error)return {...prev,rerunError:error};
@@ -78,7 +79,7 @@ export function createAssistant(store,catalog,callOllama,readUpdates){
  const json=(x,status=200)=>Response.json(x,{status,headers:{'cache-control':'private, no-store'}});
  return {analysis,prefs,ask,daily,async route(req){
   const path=new URL(req.url).pathname;
-  if(req.method==='GET'&&path==='/api/assistant/analysis')return json({analysis:analysis(),preferences:prefs(),briefings:history()});
+  if(req.method==='GET'&&path==='/api/assistant/analysis')return json({analysis:analysis(),preferences:prefs(),briefings:history(),provider:providerStatus()});
   if(req.method!=='POST')return json({error:'Niet gevonden'},404);
   try{
    if(path==='/api/assistant/preferences'){const p=settingsInput(await req.json());write('assistant/preferences',p);return json({preferences:p,analysis:analysis()})}

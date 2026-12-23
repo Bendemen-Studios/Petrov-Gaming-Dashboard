@@ -79,6 +79,10 @@ test('HTTP server auth, source data, same origin, Ollama request and manual hist
  assert.equal((await fetch(base+'/api/gamescom/plan',{method:'POST',headers:apiHeaders,body:JSON.stringify({...gc.plan,budget:800})})).status,200);
  assert.equal((await(await fetch(base+'/api/gamescom',{headers})).json()).plan.budget,800);
 
+ const lib=await (await fetch(base+'/api/library',{headers})).json();assert.equal(lib.stats.total,0);
+ assert.equal((await fetch(base+'/api/library/game',{method:'POST',headers:{...apiHeaders,origin:'https://untrusted.example'},body:'{}'})).status,403);
+ const libSaved=await fetch(base+'/api/library/game',{method:'POST',headers:apiHeaders,body:JSON.stringify({platform:'epic',title:'Manual game',status:'playing',favorite:true,notes:'Test',hours:2})});assert.equal(libSaved.status,200);assert.equal((await libSaved.json()).stats.totalMinutes,120);
+ assert.equal((await fetch(base+'/mcp',{method:'POST',headers:apiHeaders,body:'{}'})).status,404);
  const ai=await (await fetch(base+'/api/assistant/analysis',{headers})).json();assert.equal(ai.preferences.currency,'EUR');
  assert.equal((await fetch(base+'/api/assistant/preferences',{method:'POST',headers:{...apiHeaders,origin:'https://untrusted.example'},body:JSON.stringify(ai.preferences)})).status,403);
  assert.equal((await fetch(base+'/api/assistant/preferences',{method:'POST',headers:apiHeaders,body:JSON.stringify({...ai.preferences,currency:'UAH'})})).status,200);

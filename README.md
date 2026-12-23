@@ -1,4 +1,4 @@
-# Petrov Gaming Dashboard — VPS Edition v1.4.0 — Intelligent Gaming Assistant
+# Petrov Gaming Dashboard — VPS Edition v1.5.0 — Gaming Library
 
 Een zelfstandige Nederlandse, privé-webapp met dezelfde dashboardindeling als het bestaande ChatGPT-dashboard. De server gebruikt Node.js 22.13+ (22.24 aanbevolen), SQLite en een eventueel bestaande lokale Ollama-server. Geen OpenAI-API-key, npm-package-download of cloudhosting nodig voor de kernapp. De optionele claimer vereist Playwright en Chromium. Internet is wel vereist voor live winkel- en nieuwsgegevens. De bestaande ChatGPT-site en vier berichten blijven onveranderd; deze VPS draait onafhankelijk.
 
@@ -13,32 +13,37 @@ Een zelfstandige Nederlandse, privé-webapp met dezelfde dashboardindeling als h
 - Ramageddon: prijsmetingen voor het RAM-onderdeel uit de catalogus plus nieuwsfeeds; aanvullende consumer-DDR5 benchmarks kunnen via catalog.json worden toegevoegd.
 - Claim CSV van Free Game Claimer wordt op de privé-VPS opgeslagen en tussen apparaten gedeeld. Bestaande browserclaims uit v1.0.0 worden bij openen van dezelfde origin samengevoegd zonder de originele lokale kopie te verwijderen. Automatische claims via de optionele VPS-worker staan standaard uit.
 
+## Nieuw in v1.5.0 — Gaming Library
+
+- Steam-bibliotheek via officiële GetOwnedGames API, met `STEAM_WEB_API_KEY` en bestaande `STEAM_ID`. Zet Steam-gamegegevens zichtbaar voor de API. Sleutel nooit in GitHub of browser. Dagelijks en handmatig synchroniseren; lege of mislukte antwoorden wissen niets.
+- Epic- en Steam-claimhistorie importeren; Epic heeft hier geen volledige accountbibliotheek-import. Voeg ontbrekende games handmatig toe.
+- Backlog, speelstatus, favorieten, notities, handmatige speeltijd, bekende speeltijdstatistieken, filteren, paginering en suggesties. Synchronisatie behoudt gebruikersvelden; verwijderde importgames kunnen terugkomen. Nieuwe SQLite-sleutels onder `library/*`; bestaande gegevens blijven staan.
+- Bibliotheekstatistieken en backlogcontext voor de AI-assistent.
+
+### Gemini API (optioneel; geen betaalde fallback)
+
+De ChatGPT/MCP-koppeling is verwijderd. Stop een eventueel eerder geactiveerde externe tunnel-client en verwijder de oude `assistant-mcp.mjs` op de VPS indien je uit een ZIP bijwerkt.
+
+De standaardprovider blijft Ollama; Gemini 3.1 Flash-Lite kan het AI-advies en de briefings vervangen. Controleer [prijzen](https://ai.google.dev/gemini-api/docs/pricing) en [voorwaarden](https://ai.google.dev/gemini-api/terms): gratis quota zijn alleen voor toegestane ontwikkelaarstoepassingen; voor het beschikbaar stellen van API-clients aan gebruikers in de EER (waaronder Nederland), VK of Zwitserland vereist Google betaalde diensten. Gebruik Ollama wanneer gratis Gemini niet is toegestaan. Gebruik uitsluitend een werkelijk onbetaald, geschikt project; het dashboard kan de facturatiestatus niet controleren.
+
+Maak een key via https://aistudio.google.com/apikey. Zet alleen indien toegestaan in de bestaande .env:
+
+```dotenv
+AI_PROVIDER=gemini
+GEMINI_API_KEY=je_eigen_key
+GEMINI_FREE_TIER_CONFIRMED=1
+GEMINI_SHARE_CONTEXT=1
+GEMINI_DAILY_LIMIT=10
+```
+
+Google ontvangt bij Gemini gebruik de vraag, geselecteerde dashboardcontext (inclusief voorkeuren, prijs- en bibliotheekgegevens) en recente updates. Deel geen gevoelige gegevens in vragen of bronnotities. Sleutels blijven server-side. Het lokale limiet telt alle pogingen per UTC-dag, inclusief mislukte, en is geen Google-quota of facturatiecontrole. Geen automatische retries, tools of betaalde fallback. Bij storing blijven feitelijke analyses beschikbaar. Zet `AI_PROVIDER=ollama` om weer lokaal te werken.
+
 ## Nieuw in v1.4.0 — Intelligent Gaming Assistant
 
 - **Prijsanalyse:** de assistent analyseert de volledige opgeslagen Steam-wensenlijst per gekozen valuta (EUR of UAH, niet omgerekend) en de geverifieerde hardwaremetingen. De prijsverandering en laagste prijs zijn uitsluitend berekend uit maximaal 90 meetdagen vóór/tot de laatste meting. Bij onvoldoende geschiedenis of een oude meting geeft de app geen stellig aankoopadvies. Hardwareprijzen zijn productprijzen vóór verzending; alleen bestelbare of beschikbare waarnemingen tellen mee.
-- **Persoonlijke aanbevelingen:** stel een gamebudget per gekozen valuta, minimale korting, genres/interesses en dagelijkse briefing in. Budget/korting en wishlistvolgorde zijn deterministische filters; genres en interesses dienen als context voor Ollama, niet als geverifieerde metadata. De analyse toont ook opgeslagen releasedatums, hardware-upgradebudget en Gamescom-budget.
-- **Vraag Ollama:** zoekt over de volledige opgeslagen wishlist en selecteert relevante matches, plus een begrensde context van recente briefings en analyses. De lokale AI heeft geen toegang tot winkelaccounts, tools, shell, aankopen, claims of webbrowser. Een wachtrij beperkt gelijktijdige Ollama-verzoeken; bij drukte of storing blijven de feitelijke analyses beschikbaar. AI-advies is geen prijsvoorspelling.
+- **Persoonlijke aanbevelingen:** stel een gamebudget per gekozen valuta, minimale korting, genres/interesses en dagelijkse briefing in. Budget/korting en wishlistvolgorde zijn deterministische filters; genres en interesses dienen als context voor AI, niet als geverifieerde metadata. De analyse toont ook opgeslagen releasedatums, hardware-upgradebudget en Gamescom-budget.
+- **Vraag AI:** zoekt over de volledige opgeslagen wishlist en selecteert relevante matches, plus een begrensde context van recente briefings en analyses. De lokale AI heeft geen toegang tot winkelaccounts, tools, shell, aankopen, claims of webbrowser. Een wachtrij beperkt gelijktijdige Ollama-verzoeken; bij drukte of storing blijven de feitelijke analyses beschikbaar. AI-advies is geen prijsvoorspelling.
 - **Dagelijkse AI-briefing:** na de eerste afgeronde dagelijkse briefing wordt één extra persoonlijke samenvatting opgeslagen. De bestaande vier dagelijkse updates veranderen niet. Je kunt deze functie uitschakelen of handmatig opnieuw genereren. Een mislukte hergeneratie overschrijft geen bestaande succesvolle briefing. Nieuwe gegevens staan onder `assistant/*` in dezelfde SQLite-database.
-
-### Beveiligde ChatGPT-koppeling (optioneel, read-only)
-
-Een aparte MCP stdio-server leest alleen de opgeslagen analyses, hardwareprijzen, Steam-wishlistzoekresultaten en recente AI-briefings. Ook budgetsamenvattingen en claimtotaal kunnen in de overzichtstool zichtbaar zijn. Deze gegevens zijn privé; maak de plugin alleen beschikbaar voor de bedoelde persoon/workspace. De nieuwe server draait uitsluitend als lokaal stdio-proces en opent geen poort. De bestaande dashboard-MCP route is onafhankelijk en bevat schrijfacties; gebruik die **niet** voor de nieuwe ChatGPT-koppeling.
-
-De verbinding is voorbereid maar nog niet met jouw ChatGPT-account geactiveerd. OpenAI Secure MCP Tunnel vereist een passende workspace/Platform-configuratie en autorisatie. Volg de officiële [Secure MCP Tunnel-documentatie](https://developers.openai.com/api/docs/guides/secure-mcp-tunnels). Geen tokens naar GitHub of chat kopiëren.
-
-1. Zet op de VPS in je bestaande `.env` de opt-in `ASSISTANT_MCP_ENABLED=1`. Houd de bestanden en database onder dezelfde beschermde servicegebruiker.
-2. Installeer de officiële `tunnel-client` volgens de Platform-tunnelinstellingen. Maak een private tunnel met de benodigde workspace- en runtime-rechten. Gebruik de lokaal beveiligde runtime-key zoals beschreven in de officiële handleiding; deze app vraagt niet om een OpenAI-sleutel.
-3. Configureer de tunnel voor **stdio**, met als MCP-opdracht (pas installatiepad aan):
-
-   ```bash
-   node --env-file-if-exists=/opt/petrov-gaming/.env /opt/petrov-gaming/assistant-mcp.mjs
-   ```
-
-   Gebruik rechtstreeks Node (geen npm-uitvoer op stdout). Controleer de tunnel via `tunnel-client doctor` en start hem volgens de officiële handleiding. De database wordt geopend in read-only modus; de MCP-server kan geen data aanpassen.
-4. In ChatGPT Plugins: voeg een private custom MCP-server toe, kies **Tunnel**, selecteer de ingestelde tunnel en controleer de toolmetadata. Deel hem niet publiek. Test `gaming_summary` en `find_game`. Pas na een geslaagde toolcall is de daadwerkelijke koppeling klaar.
-5. Als de verbinding niet meer nodig is, stop de tunnel-client en zet `ASSISTANT_MCP_ENABLED=0`. De VPS-dashboardfuncties blijven onafhankelijk.
-
-De app gebruikt geen OpenAI-API voor lokale AI. Bij een externe ChatGPT-toolcall worden de geselecteerde resultaten via de tunnel naar ChatGPT doorgegeven; dat is geen uitsluitend lokale verwerking. Gebruik de nieuwe read-only ingang, niet de historische schrijf-API.
 
 ## Nieuw in v1.3.0 — Gamescom Center
 
@@ -142,7 +147,8 @@ umask 077
 tar -czf "$HOME/petrov-gaming-backup-$(date +%Y%m%d-%H%M%S).tar.gz" .
 
 # Installeer alleen programmabestanden; bewaar .env, data en eigen catalogus.
-cp "$SRC"/{server.mjs,logic.mjs,smart.mjs,upgrade.mjs,gamescom.mjs,assistant.mjs,assistant-mcp.mjs,collectors.mjs,storage.mjs,dashboard.html,package.json,README.md,.gitignore} .
+cp "$SRC"/{server.mjs,logic.mjs,smart.mjs,upgrade.mjs,gamescom.mjs,assistant.mjs,library.mjs,gemini.mjs,collectors.mjs,storage.mjs,dashboard.html,package.json,README.md,.gitignore} .
+rm -f assistant-mcp.mjs
 mkdir -p claimer
 cp "$SRC"/claimer/{core.mjs,discovery.mjs,browser.mjs,worker.mjs,package.json} claimer/
 cp "$SRC"/deploy/claimer.ecosystem.cjs deploy/
@@ -156,7 +162,7 @@ pm2 logs petrov-gaming --lines 50
 # OF: sudo systemctl start petrov-gaming
 ```
 
-**Behoud** de bestaande `.env`, `data/`, eigen `catalog.json`, eventuele privéseedbestanden, proxyconfiguratie en bestandsrechten. Controleer dat `STEAM_ID` in je bestaande .env staat; de openbare code bevat geen persoonlijke SteamID als standaard. Als DATABASE_PATH buiten de installatiemap staat, maak met de service gestopt óók daarvan een back-up inclusief eventuele WAL/SHM-bestanden. Controleer alle bestaande pagina's en de nieuwe PC Upgrade-pagina. Voor rollback stop de service, herstel alleen de oude programmabestanden en start weer; laat de database ongemoeid als je nieuwe data wilt behouden.
+**Behoud** de bestaande `.env`, `data/`, eigen `catalog.json`, eventuele privéseedbestanden, proxyconfiguratie en bestandsrechten. Controleer dat `STEAM_ID` in je bestaande .env staat; de openbare code bevat geen persoonlijke SteamID als standaard. Als DATABASE_PATH buiten de installatiemap staat, maak met de service gestopt óók daarvan een back-up inclusief eventuele WAL/SHM-bestanden. Controleer alle bestaande pagina's en de nieuwe Gaming Library-pagina. Voor rollback stop de service, herstel alleen de oude programmabestanden en start weer; laat de database ongemoeid als je nieuwe data wilt behouden.
 
 ## 1. Installeren op Ubuntu 24.04
 
@@ -223,7 +229,7 @@ curl -u ben -H "X-Petrov-Token: JE_IMPORT_TOKEN" -H 'Content-Type: application/j
   -X POST https://gaming.jouwdomein.nl/api/manual-prices --data @verified-offers.json
 ```
 Formaat: {"date":"YYYY-MM-DD","offers":[{"sku":"...","shop":"...","price":123.45,"stock":"Op voorraad","url":"https://..."}]}. Geldige stock: "Op voorraad", "Bestelbaar", "Uitverkocht", "Onbekend". Optionele shipping in EUR. Gebruik de bekende SKU en exacte fabrikantvariant.
-Dezelfde API gebruikt /mcp voor compatibele JSON-RPC tools, maar deze self-hosted endpoint is **niet automatisch gekoppeld aan ChatGPT**. Een toekomstige afzonderlijke, beveiligde koppeling vereist een passende app-/OAuth-integratie. De lokale Ollama-routes hebben geen ChatGPT nodig. Geen transfers naar sites/LLM-clouds.
+De oude /mcp-route is verwijderd. De gewone geauthenticeerde dashboard-API’s blijven beschikbaar.
 Back-up de SQLite-database via `sqlite3 data/dashboard.sqlite ".backup 'dashboard-backup.sqlite'"` (of stop de service en maak een kopie van data plus .env), met beperkte bestandsrechten. Bewaar catalog.json en eventuele privéseedbestanden. Zet deze nooit in een openbare Git-repository, net als de database en .env; .gitignore beschermt deze lokale bestanden.
 
 ## Testen

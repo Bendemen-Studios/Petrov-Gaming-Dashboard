@@ -2,7 +2,7 @@ import {randomUUID} from 'node:crypto';
 import {amsterdamDay, quarantinedOffer} from './logic.mjs';
 
 const defaults={currency:'EUR',startTab:'updates',alertsEnabled:true};
-const tabs=['updates','games','steam','hardware','compare','claims','ram','gamescom','assistant','sources','alerts','notifications','settings','upgrade','claimer'];
+const tabs=['updates','games','steam','hardware','compare','claims','ram','gamescom','assistant','sources','alerts','notifications','settings','upgrade','claimer','library'];
 const idPattern=/^\d{1,10}$/;
 const validDate=d=>typeof d==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(d)&&Number.isFinite(Date.parse(d))&&new Date(d).toISOString().slice(0,10)===d;
 const validPrice=n=>typeof n==='number'&&Number.isFinite(n)&&n>=0;

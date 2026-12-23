@@ -2,7 +2,6 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';import os from 'node:os';import path from 'node:path';import {spawnSync} from 'node:child_process';
 import {analyse,trend,contextSummary,createAssistant,defaults} from '../assistant.mjs';
-import {mcpHandler} from '../assistant-mcp.mjs';
 import {createStore} from '../storage.mjs';
 import {amsterdamDay} from '../logic.mjs';
 const date=amsterdamDay(),yesterday=new Date(Date.parse(date)-86400000).toISOString().slice(0,10);
@@ -23,19 +22,4 @@ test('preferences and daily briefings are persisted; failed rerun never deletes 
  fail=true;assert.equal((await a.daily(true)).id,first.id);
  assert.deepEqual(await(await store.get('smart/claims')).json(),fixture['smart/claims']);
  assert.equal(a.prefs().currency,'UAH');store.db.close();
-});
-test('MCP only advertises read tools, rejects unknown write requests and uses title filter',()=>{
- const handler=mcpHandler(read,()=>cat);const call=(name,args={})=>handler({jsonrpc:'2.0',id:1,method:'tools/call',params:{name,arguments:args}});
- assert.equal(handler({jsonrpc:'2.0',id:2,method:'tools/list'}).result.tools.every(x=>x.annotations.readOnlyHint),true);
- assert.equal(call('save_price_comparison').error.code,-32602);
- const found=JSON.parse(call('find_game',{query:'Space'}).result.content[0].text);assert.equal(found.matches.length,1);assert.equal(found.matches[0].name,'Space game');
-});
-test('actual read-only stdio process requires opt-in and returns MCP JSON without writing database',async()=>{
- const dir=fs.mkdtempSync(path.join(os.tmpdir(),'petrov-mcp-')),database=path.join(dir,'data.sqlite'),store=createStore(database);
- for(const [k,v] of Object.entries(fixture))await store.put(k,JSON.stringify(v));store.db.close();
- const env={...process.env,DATABASE_PATH:database,ASSISTANT_MCP_ENABLED:'1'};
- const input=JSON.stringify({jsonrpc:'2.0',id:1,method:'tools/list'})+'\n'+JSON.stringify({jsonrpc:'2.0',id:2,method:'tools/call',params:{name:'find_game',arguments:{query:'Space'}}})+'\n';
- const r=spawnSync(process.execPath,['assistant-mcp.mjs'],{cwd:new URL('..',import.meta.url),env,input,encoding:'utf8'});assert.equal(r.status,0,r.stderr);const rows=r.stdout.trim().split('\n').map(JSON.parse);assert.equal(rows.length,2);assert.equal(rows[1].result.isError,undefined);
- const denied=spawnSync(process.execPath,['assistant-mcp.mjs'],{cwd:new URL('..',import.meta.url),env:{...env,ASSISTANT_MCP_ENABLED:'0'},input,encoding:'utf8'});assert.notEqual(denied.status,0);
- fs.rmSync(dir,{recursive:true,force:true});
 });
