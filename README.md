@@ -1,4 +1,4 @@
-# Petrov Gaming Dashboard — VPS Edition v1.5.0 — Gaming Library
+# Petrov Gaming Dashboard — VPS Edition v1.6.0 — Deal Hunter
 
 Een zelfstandige Nederlandse, privé-webapp met dezelfde dashboardindeling als het bestaande ChatGPT-dashboard. De server gebruikt Node.js 22.13+ (22.24 aanbevolen), SQLite en een eventueel bestaande lokale Ollama-server. Geen OpenAI-API-key, npm-package-download of cloudhosting nodig voor de kernapp. De optionele claimer vereist Playwright en Chromium. Internet is wel vereist voor live winkel- en nieuwsgegevens. De bestaande ChatGPT-site en vier berichten blijven onveranderd; deze VPS draait onafhankelijk.
 
@@ -12,6 +12,18 @@ Een zelfstandige Nederlandse, privé-webapp met dezelfde dashboardindeling als h
 - Gamescom: de officiële voucherpagina wordt gecontroleerd. De beschikbaarheid per ticketoptie, losse tickets en live datum-specifieke hotelprijzen zijn niet betrouwbaar via een eenvoudige websiteparser; voeg die handmatig toe met datum, prijs, voorwaarden en bron. Geen verzonnen voorraad.
 - Ramageddon: prijsmetingen voor het RAM-onderdeel uit de catalogus plus nieuwsfeeds; aanvullende consumer-DDR5 benchmarks kunnen via catalog.json worden toegevoegd.
 - Claim CSV van Free Game Claimer wordt op de privé-VPS opgeslagen en tussen apparaten gedeeld. Bestaande browserclaims uit v1.0.0 worden bij openen van dezelfde origin samengevoegd zonder de originele lokale kopie te verwijderen. Automatische claims via de optionele VPS-worker staan standaard uit.
+
+## Nieuw in v1.6.0 — Deal Hunter
+
+- Een afzonderlijke Deal Hunter-pagina met de bestaande Steam- en hardwaremetingen, zoekfilters, valuta, winkelvergelijking, persoonlijke deals, coupons en prijsalarmen. Steam EUR (NL) en Steam UAH (UA) worden nooit verrekend of gemengd. Hardwarevergelijkingen zijn productprijzen; verzending blijft onbekend tenzij de bestaande meting dit specifiek vermeldt.
+- Optionele gameprijsbron: [IsThereAnyDeal API](https://docs.isthereanydeal.com/). Maak voor privégebruik een eigen app en API-key via [IsThereAnyDeal Apps](https://isthereanydeal.com/apps/). Voeg `ITAD_API_KEY=je_eigen_key` toe aan de bestaande .env en herstart. Bewaar de sleutel uitsluitend server-side. Lees de gebruiksvoorwaarden: de app is voor privégebruik, niet bedoeld als commerciële concurrent van IsThereAnyDeal. De winkelprijzen en bronlinks (inclusief eventuele affiliateparameters) worden niet aangepast.
+- De Steam-wensenlijst wordt op exact Steam-app-ID gekoppeld aan ITAD; per broncontrole maximaal 30 nieuwe ID-lookups, daarna worden koppelingen hergebruikt. Negatieve matches worden na zeven dagen opnieuw geprobeerd. Prijzen worden in batches opgevraagd met `country=NL`, maximaal 20 prijsrecords per game. De algemene feed verzamelt maximaal 50 acties per broncontrole. Winkels als GOG, Fanatical en Humble Bundle verschijnen wanneer ITAD voor de betreffende titel een aanbod teruggeeft; afzonderlijke directe API-integraties zijn niet toegevoegd.
+- De vier bestaande tijdvakken starten een afzonderlijke Deal Hunter-controle na de bestaande briefing. Handmatig vernieuwen kan met een minimale pauze van vijf minuten; HTTP 429 heeft een persistente backoff op basis van Retry-After (maximaal 24 uur). Eerdere observaties blijven bewaard; mislukte bronchecks en verlopen coupons tellen niet als nieuwe actuele metingen. ITAD-bronprijzen ouder dan 48 uur worden als niet actueel getoond. Prijs en coupon kunnen bij checkout afwijken.
+- Vergelijk historische minima uit de eigen Steam/hardware-archieven en nieuwe Deal Hunter-dagminima. Een 30-dagenoverzicht toont meetdagen en procentuele prijsverandering indien voldoende data bestaan. Het historische ITAD-minimum voor NL wordt afzonderlijk getoond; het is geen zelf gemeten historische prijs. Historische alarmen vergelijken met eerdere meetdagen, niet met een eerste observatie.
+- Extra hardwarewinkels (o.a. Azerty, Alternate, Proshop, ComputerSalg, Coolblue, MediaMarkt) toevoegen via openbare HTTPS-productlink voor een bestaand onderdeel. Alleen een unieke exact overeenkomende MPN met geldige EUR-prijs wordt gemeten. Geen redirects, willekeurige hosts of URL-query's. Extra bronnen staan in een aparte tabel/namespace; de oude catalogus en prijsarchieven wijzigen niet. Verwijderde bronnen behouden hun historie.
+- Slimme doelprijs- en historische-minimumalarmen komen in het bestaande meldingencentrum; respecteren de globale prijsalarm-instelling. Geen herhalingsmelding zolang het alarm geraakt blijft. Kortingscodes uit ITAD en eigen handmatige codes met voorwaarden/einddatum; handmatige codes wijzigen geen prijzen.
+- De AI-assistent krijgt geselecteerde opgeslagen Deal Hunter-context; dezelfde opt-in voor Gemini en lokale Ollama uit v1.5.0 blijft gelden. AI verzint geen prijsmetingen en kan geen aankopen uitvoeren.
+- Nieuwe SQLite-keys onder `deals/*`; bestaande gegevens en functies blijven intact. Er zijn geen live sleuteltests uitgevoerd. De tests gebruiken gesimuleerde ITAD- en hardwareantwoorden; echte winkelbeschikbaarheid en feedtoegang moeten op de VPS worden gecontroleerd.
 
 ## Nieuw in v1.5.0 — Gaming Library
 
@@ -147,7 +159,7 @@ umask 077
 tar -czf "$HOME/petrov-gaming-backup-$(date +%Y%m%d-%H%M%S).tar.gz" .
 
 # Installeer alleen programmabestanden; bewaar .env, data en eigen catalogus.
-cp "$SRC"/{server.mjs,logic.mjs,smart.mjs,upgrade.mjs,gamescom.mjs,assistant.mjs,library.mjs,gemini.mjs,collectors.mjs,storage.mjs,dashboard.html,package.json,README.md,.gitignore} .
+cp "$SRC"/{server.mjs,logic.mjs,smart.mjs,upgrade.mjs,gamescom.mjs,assistant.mjs,library.mjs,gemini.mjs,deals.mjs,collectors.mjs,storage.mjs,dashboard.html,package.json,README.md,.gitignore} .
 rm -f assistant-mcp.mjs
 mkdir -p claimer
 cp "$SRC"/claimer/{core.mjs,discovery.mjs,browser.mjs,worker.mjs,package.json} claimer/
@@ -162,7 +174,7 @@ pm2 logs petrov-gaming --lines 50
 # OF: sudo systemctl start petrov-gaming
 ```
 
-**Behoud** de bestaande `.env`, `data/`, eigen `catalog.json`, eventuele privéseedbestanden, proxyconfiguratie en bestandsrechten. Controleer dat `STEAM_ID` in je bestaande .env staat; de openbare code bevat geen persoonlijke SteamID als standaard. Als DATABASE_PATH buiten de installatiemap staat, maak met de service gestopt óók daarvan een back-up inclusief eventuele WAL/SHM-bestanden. Controleer alle bestaande pagina's en de nieuwe Gaming Library-pagina. Voor rollback stop de service, herstel alleen de oude programmabestanden en start weer; laat de database ongemoeid als je nieuwe data wilt behouden.
+**Behoud** de bestaande `.env`, `data/`, eigen `catalog.json`, eventuele privéseedbestanden, proxyconfiguratie en bestandsrechten. Controleer dat `STEAM_ID` in je bestaande .env staat; de openbare code bevat geen persoonlijke SteamID als standaard. Als DATABASE_PATH buiten de installatiemap staat, maak met de service gestopt óók daarvan een back-up inclusief eventuele WAL/SHM-bestanden. Controleer alle bestaande pagina's en de nieuwe Deal Hunter-pagina. Voor rollback stop de service, herstel alleen de oude programmabestanden en start weer; laat de database ongemoeid als je nieuwe data wilt behouden.
 
 ## 1. Installeren op Ubuntu 24.04
 

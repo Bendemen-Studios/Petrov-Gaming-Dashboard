@@ -10,6 +10,7 @@ import {createClaimerApi} from './claimer/core.mjs';
 import {createGamescom} from './gamescom.mjs';
 import {createLibrary} from './library.mjs';
 import {createAI} from './gemini.mjs';
+import {createDeals} from './deals.mjs';
 import {createAssistant} from './assistant.mjs';
 import core,{sku,refreshSteam,priceSave,priceRead,read,validate,key,getObject,amsterdamDay} from './logic.mjs';
 import {epicGames,collectPrices,collectRSS,gamescomCheck,fetchText,stamp,syncWishlists,discoverGiveaways} from './collectors.mjs';
@@ -57,6 +58,7 @@ const upgrade=createUpgrade(env,()=>config);
 const claimer=createClaimerApi(env.UPDATES);
 const gamescom=createGamescom(env.UPDATES);
 const library=createLibrary(env.UPDATES,{steamId:env.steamId,apiKey:process.env.STEAM_WEB_API_KEY});
+const deals=createDeals(env.UPDATES,()=>config,{apiKey:process.env.ITAD_API_KEY});
 const ai=createAI(env.UPDATES,callOllama);
 const assistant=createAssistant(env.UPDATES,()=>config,ai.call,()=>read(env),ai.status);
 env.onPricesChanged=(kind,date)=>{try{smart.evaluate(kind,date)}catch(e){console.error('Prijsalarmcontrole mislukt:',e.message)}};
@@ -137,7 +139,7 @@ async function runBrief(date,slot,force=false){
 }
 function nowNL(){const d=new Date();return{date:amsterdamDay(),time:new Intl.DateTimeFormat('en-GB',{timeZone:'Europe/Amsterdam',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).format(d)}}
 function nextJob(){const {date,time}=nowNL(),slot=slots.filter(s=>s<=time).at(-1);return{date,slot}}
-async function tick(){const {date,slot}=nextJob();if(slot)library.daily(date).catch(()=>console.error('Bibliotheek-sync mislukt'));if(slot)gamescom.monitor(date+'/'+slot).catch(e=>console.error('Gamescom-monitor:',e.message));if(slot&&!running)try{await runBrief(date,slot);await assistant.daily()}catch(e){console.error('Briefing niet voltooid:',e.message)}}
+async function tick(){const {date,slot}=nextJob();if(slot)library.daily(date).catch(()=>console.error('Bibliotheek-sync mislukt'));if(slot)gamescom.monitor(date+'/'+slot).catch(e=>console.error('Gamescom-monitor:',e.message));if(slot&&!running)try{await runBrief(date,slot);deals.daily(date+'/'+slot).catch(()=>console.error('Deal Hunter broncontrole mislukt'));await assistant.daily()}catch(e){console.error('Briefing niet voltooid:',e.message)}}
 const interval=process.env.DISABLE_SCHEDULER==='1'?null:setInterval(tick,20000);
 if(interval){setTimeout(tick,1000).unref()}
 const digest=s=>createHash('sha256').update(s).digest();
@@ -145,6 +147,7 @@ function allow(h){const expected='Basic '+Buffer.from(user+':'+pass).toString('b
 async function body(req){const chunks=[];let n=0;for await(const c of req){n+=c.length;if(n>65536)throw Error('Request te groot');chunks.push(c)}return Buffer.concat(chunks).toString('utf8')}
 async function handle(req){
  const path=new URL(req.url,baseOrigin).pathname;
+ if(path==='/api/deals'||path.startsWith('/api/deals/'))return deals.route(req);
  if(path.startsWith('/api/smart/'))return smart.route(req);
  if(path==='/api/upgrade')return upgrade.route(req);
  if(path.startsWith('/api/claimer'))return claimer.route(req);
