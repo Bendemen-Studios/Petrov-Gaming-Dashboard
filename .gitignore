@@ -9,3 +9,5 @@ data/*
 *.sqlite*
 *.tar.gz
 *.zip
+/claimer/node_modules/
+/node_modules/

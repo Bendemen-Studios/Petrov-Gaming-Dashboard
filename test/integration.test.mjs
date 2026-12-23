@@ -70,6 +70,10 @@ test('HTTP server auth, source data, same origin, Ollama request and manual hist
  assert.equal((await fetch(base+'/api/upgrade',{method:'POST',headers:apiHeaders,body:JSON.stringify(up)})).status,200);
  const saved=await (await fetch(base+'/api/upgrade',{headers})).json();assert.equal(saved.build.budget,600);assert.equal(saved.budget.knownTotal,105);
 
+ const cl=await (await fetch(base+'/api/claimer',{headers})).json();assert.equal(cl.settings.autoSteam,false);
+ assert.equal((await fetch(base+'/api/claimer/check',{method:'POST',headers:{...apiHeaders,origin:'https://untrusted.example'},body:'{}'})).status,403);
+ assert.equal((await fetch(base+'/api/claimer/check',{method:'POST',headers:apiHeaders,body:'{}'})).status,200);
+
 });
 test('upgrade starts against existing v1.0.0 store without replacing records',async t=>{
  const dir=fs.mkdtempSync(path.join(os.tmpdir(),'petrov-upgrade-')),dbPath=path.join(dir,'dashboard.sqlite');

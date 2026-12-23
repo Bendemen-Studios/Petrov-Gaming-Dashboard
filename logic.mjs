@@ -154,7 +154,7 @@ async function rpc(req,env){
  if(!body||typeof body!=='object'||Array.isArray(body))return json({jsonrpc:'2.0',id:null,error:{code:-32600,message:'Invalid request'}},400);
  const respond=x=>json({jsonrpc:'2.0',id:body.id??null,result:x});
  if(body.method==='server/discover')return respond({supportedVersions:['2026-07-28'],capabilities:{tools:{}}});
- if(body.method==='initialize')return respond({protocolVersion:body.params?.protocolVersion??'2026-07-28',capabilities:{tools:{}},serverInfo:{name:'gaming-command-center',version:'1.2.0'}});
+ if(body.method==='initialize')return respond({protocolVersion:body.params?.protocolVersion??'2026-07-28',capabilities:{tools:{}},serverInfo:{name:'gaming-command-center',version:'1.2.1'}});
  if(body.method?.startsWith('notifications/'))return new Response(null,{status:202});
  if(body.method==='tools/list')return respond({tools:[...tools,...priceTools,...steamTools]});
  if(body.method==='tools/call'){

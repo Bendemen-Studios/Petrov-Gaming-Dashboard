@@ -6,6 +6,7 @@ import {createHash,timingSafeEqual} from 'node:crypto';
 import {createStore} from './storage.mjs';
 import {createSmart} from './smart.mjs';
 import {createUpgrade} from './upgrade.mjs';
+import {createClaimerApi} from './claimer/core.mjs';
 import core,{sku,refreshSteam,priceSave,priceRead,read,validate,key,getObject,amsterdamDay} from './logic.mjs';
 import {epicGames,collectPrices,collectRSS,gamescomCheck,fetchText,stamp,syncWishlists,discoverGiveaways} from './collectors.mjs';
 
@@ -49,6 +50,7 @@ async function seed(){
 await seed();
 const smart=createSmart(env.UPDATES,()=>config);
 const upgrade=createUpgrade(env,()=>config);
+const claimer=createClaimerApi(env.UPDATES);
 env.onPricesChanged=(kind,date)=>{try{smart.evaluate(kind,date)}catch(e){console.error('Prijsalarmcontrole mislukt:',e.message)}};
 let running=null,pricesRunning=null;
 async function priceCycle(date=amsterdamDay(),force=false){
@@ -132,6 +134,7 @@ async function handle(req){
  const path=new URL(req.url,baseOrigin).pathname;
  if(path.startsWith('/api/smart/'))return smart.route(req);
  if(path==='/api/upgrade')return upgrade.route(req);
+ if(path.startsWith('/api/claimer'))return claimer.route(req);
  if(path==='/api/discover'&&req.method==='GET')return json(await getObject(env,'discover/latest.json',{date:null,items:[]}));
  if(path==='/api/catalog'&&req.method==='GET')return json({products:config.map(({sources,...p})=>p),wishlistUrl:wishlistUrl()});
  if(path==='/api/health'&&req.method==='GET')return json({ok:true,model,origin:baseOrigin,scheduler:!!interval,priceStatus:await getObject(env,'jobs/prices/'+amsterdamDay(),null),running:!!running});

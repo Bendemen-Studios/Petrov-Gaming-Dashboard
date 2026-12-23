@@ -1,6 +1,6 @@
-# Petrov Gaming Dashboard — VPS Edition v1.2.0 — PC Upgrade Center
+# Petrov Gaming Dashboard — VPS Edition v1.2.1 — Free Game Claimer (beta)
 
-Een zelfstandige Nederlandse, privé-webapp met dezelfde dashboardindeling als het bestaande ChatGPT-dashboard. De server gebruikt Node.js 22.13+ (22.24 aanbevolen), SQLite en een eventueel bestaande lokale Ollama-server. Geen OpenAI-API-key, npm-package-download of cloudhosting nodig voor de app. Internet is wel vereist voor live winkel- en nieuwsgegevens. De bestaande ChatGPT-site en vier berichten blijven onveranderd; deze VPS draait onafhankelijk.
+Een zelfstandige Nederlandse, privé-webapp met dezelfde dashboardindeling als het bestaande ChatGPT-dashboard. De server gebruikt Node.js 22.13+ (22.24 aanbevolen), SQLite en een eventueel bestaande lokale Ollama-server. Geen OpenAI-API-key, npm-package-download of cloudhosting nodig voor de kernapp. De optionele claimer vereist Playwright en Chromium. Internet is wel vereist voor live winkel- en nieuwsgegevens. De bestaande ChatGPT-site en vier berichten blijven onveranderd; deze VPS draait onafhankelijk.
 
 ## Inhoud
 - Steam-wishlist via de publieke Steam catalogus in EUR (NL) en UAH (UA), met dagelijkse metingen en 7/30/90-daagse historie; geen regioverandering.
@@ -11,7 +11,59 @@ Een zelfstandige Nederlandse, privé-webapp met dezelfde dashboardindeling als h
 - Elke dag 10:00, 12:00, 20:00 en 22:00 Europe/Amsterdam. Bij een herstart wordt alleen het meest recente gemiste tijdvak ingehaald; eerder opgeslagen tijdvakken worden niet gedupliceerd. Dagelijkse prijsmeting gebeurt vanaf het eerste tijdvak. Handmatige verversing mogelijk.
 - Gamescom: de officiële voucherpagina wordt gecontroleerd. De beschikbaarheid per ticketoptie, losse tickets en live datum-specifieke hotelprijzen zijn niet betrouwbaar via een eenvoudige websiteparser; voeg die handmatig toe met datum, prijs, voorwaarden en bron. Geen verzonnen voorraad.
 - Ramageddon: prijsmetingen voor het RAM-onderdeel uit de catalogus plus nieuwsfeeds; aanvullende consumer-DDR5 benchmarks kunnen via catalog.json worden toegevoegd.
-- Claim CSV van Free Game Claimer wordt op de privé-VPS opgeslagen en tussen apparaten gedeeld. Bestaande browserclaims uit v1.0.0 worden bij openen van dezelfde origin samengevoegd zonder de originele lokale kopie te verwijderen. Geen automatische claims.
+- Claim CSV van Free Game Claimer wordt op de privé-VPS opgeslagen en tussen apparaten gedeeld. Bestaande browserclaims uit v1.0.0 worden bij openen van dezelfde origin samengevoegd zonder de originele lokale kopie te verwijderen. Automatische claims via de optionele VPS-worker staan standaard uit.
+
+## Nieuw in v1.2.1 — VPS Free Game Claimer (beta)
+
+Een originele, afgescheiden worker geïnspireerd op de functies van de browserextensie Free Game Claimer. De dashboardserver zelf heeft geen winkelwachtwoorden nodig. De worker voert openbare controles uit en kan via de normale winkelinterface proberen een geverifieerde gratis basisgame aan je bibliotheek toe te voegen.
+
+**Accountrisico en beperkingen:** Steam verbiedt geautomatiseerde interactie in de [Steam Subscriber Agreement, sectie 4.C](https://store.steampowered.com/subscriber_agreement/). Ook Epic heeft [gebruiksvoorwaarden](https://legal.epicgames.com/epicgames/tos) en kan automatisering blokkeren. Gebruik de lijstmodus als je dit risico niet wilt lopen. Automatisch claimen is standaard UIT (per winkel afzonderlijk inschakelen na expliciete waarschuwing). De actuele winkelinterfaces en echte claims zijn niet live getest; behandel dit als beta. Winkelwijzigingen kunnen ertoe leiden dat een claim handmatige controle vereist. Geen omzeiling van CAPTCHA, leeftijdscontrole, 2FA of andere blokkades; geen wachtwoordinvoer door de app of betaalde bestellingen. Geen garantie dat alle gratis games worden ontdekt.
+
+### VPS-installatie
+
+Na de normale dashboardupgrade, werk als dezelfde **niet-root** servicegebruiker die schrijfrechten op de dashboarddatabase heeft. Voer dit eenmaal uit:
+
+```bash
+cd /opt/petrov-gaming
+npm --prefix claimer install
+cd claimer
+npx playwright install --with-deps chromium
+cd ..
+```
+
+Playwright vereist internet voor installatie en actuele Chromium-binaries. De dependency wordt alleen voor de claimer geïnstalleerd; de rest van het dashboard blijft zonder extra npm-packages werken. Laat de Chromium-sandbox ingeschakeld. Als je VPS sandboxing niet ondersteunt, gebruik de lijstmodus in plaats van de sandbox uit te zetten.
+
+### Eenmalig inloggen op de VPS
+
+De worker maakt een afgescheiden persistent Chromium-profiel in `data/claimer-profile/` met rechten 0700 (optioneel `CLAIMER_PROFILE` in .env). Deze map bevat gevoelige browsersessiegegevens: deel of publiceer deze nooit, ook niet via publieke back-ups. De worker slaat zelf geen winkelwachtwoorden of tokens op; Chromium bewaart je normale sessie. Gebruik een beveiligde grafische sessie op je VPS (bijv. VNC via een SSH-tunnel; bind VNC uitsluitend aan localhost) of bestaande SSH X11-forwarding. Open geen publieke VNC- of remote-debuggingpoort.
+
+```bash
+# Stop eerst de worker indien hij al draait:
+pm2 stop petrov-claimer
+# Voer vanuit de beveiligde grafische sessie, als dezelfde gebruiker, uit:
+cd /opt/petrov-gaming
+npm run claimer:login
+```
+
+Log handmatig in op de geopende Epic- en Steam-pagina's. Rond 2FA en eventuele CAPTCHA zelf af. Sla geen wachtwoorden op in Chromium. Sluit daarna het browservenster volledig. Start de achtergrondworker (zonder grafische sessie, headless):
+
+```bash
+cd /opt/petrov-gaming
+pm2 start deploy/claimer.ecosystem.cjs
+pm2 save
+pm2 logs petrov-claimer --lines 50
+```
+
+Voer de worker niet dubbel uit, en start geen loginbrowser terwijl de worker gebruikt maakt van het profiel. Als je geen PM2 gebruikt, kun je dezelfde opdracht `npm run claimer` onder een eigen serviceproces als dezelfde niet-root gebruiker laten draaien. De database dient dezelfde DATABASE_PATH te hebben als de dashboardserver. Het browserprofiel hoort niet in Git; standaard valt het onder data/ en .gitignore. Voeg bij een afwijkend pad zelf de noodzakelijke beveiliging en uitsluiting toe.
+
+### In het dashboard
+
+Open **Auto Claimer**. Kies Epic/Steam, een interval (1/6/12/24 uur) en zet de periodieke controle aan. Test eerst met automatisch claimen uit. De knop Controleer nu plant een controle in (maximaal één per vijf minuten). Activeer desgewenst automatische claims per winkel na het bevestigen van het accountrisico. De worker loopt ook als je eigen pc uitstaat; de VPS moet aanstaan en de sessie moet geldig blijven.
+
+- Epic controleert de officiële aanbodfeed op een actief, eerder betaald basisspel met prijs nul. Steam verifieert de 100%-korting nogmaals via de openbare productdetailbron. Free-to-play, DLC, free weekends en onzekere prijzen worden niet automatisch geclaimd.
+- De normale browserinterface moet direct bij de claimknop een gratis prijs tonen. Epic-checkout wordt alleen bevestigd bij een exact nul-totaal en exact product. Bij onzekerheid, blokkade of ontbrekende bevestiging stopt de worker voor die winkel. Geen private checkout-API's.
+- Een bevestigde claim verschijnt in de bestaande claimhistorie en het meldingencentrum. Een klik alleen telt niet als succesvolle claim. Al bezeten games worden apart gelabeld. Een onderbroken of onzekere claim wordt niet automatisch herhaald: controleer de bibliotheek en plan hem desgewenst opnieuw in.
+- De status, planning en aanbiedingen staan in nieuwe `claimer/*` SQLite-sleutels. De eerder opgeslagen data blijven intact. Maximaal tien claimpogingen per ronde, pauze tussen pogingen, geen CAPTCHA-omzeiling.
 
 ## Nieuw in v1.2.0 — PC Upgrade Center
 
@@ -30,15 +82,15 @@ Een zelfstandige Nederlandse, privé-webapp met dezelfde dashboardindeling als h
 - **Instellingen:** persoonlijke standaard Steam-valuta, startpagina, alle prijsalarmen in-/uitschakelen, links naar de bestaande lijstnamen en bronnenstatus. Geen wijzigingen in het bestaande schema van .env.
 - Alle nieuwe data staan onder aparte `smart/*`-sleutels in dezelfde SQLite-database. Geen reset, geen destructive migratie, geen extra npm-packages. Bestaande API-routes en vier briefings zijn behouden.
 
-## Upgraden vanaf v1.0.0 of v1.1.0 (bestaande VPS)
+## Upgraden vanaf v1.0.0, v1.1.0 of v1.2.0 (bestaande VPS)
 
 Dit is een upgrade, geen nieuwe installatie. Download of clone de nieuwe broncode in een **aparte map**. De openbare GitHub-repository bevat geen persoonlijke `catalog.json`, `seed.json`, `seed-steam.json`, `private-defaults.json`, `.env` of database. De privé-ZIP bevat de oorspronkelijke privéseedbestanden voor een eventuele eerste installatie. Op een bestaande VPS is de database leidend.
 
 ```bash
 # Haal de openbare broncode naar een aparte map op (of pak de ZIP daar uit).
-git clone https://github.com/Bendemen-Studios/Petrov-Gaming-Dashboard.git /tmp/petrov-v120
-SRC=/tmp/petrov-v120
-# Voor de ZIP: SRC=/tmp/petrov-v120/petrov-gaming-vps
+git clone https://github.com/Bendemen-Studios/Petrov-Gaming-Dashboard.git /tmp/petrov-v121
+SRC=/tmp/petrov-v121
+# Voor de ZIP: SRC=/tmp/petrov-v121/petrov-gaming-vps
 
 # Kies één procesbeheerder:
 pm2 stop petrov-gaming
@@ -50,6 +102,9 @@ tar -czf "$HOME/petrov-gaming-backup-$(date +%Y%m%d-%H%M%S).tar.gz" .
 
 # Installeer alleen programmabestanden; bewaar .env, data en eigen catalogus.
 cp "$SRC"/{server.mjs,logic.mjs,smart.mjs,upgrade.mjs,collectors.mjs,storage.mjs,dashboard.html,package.json,README.md,.gitignore} .
+mkdir -p claimer
+cp "$SRC"/claimer/{core.mjs,discovery.mjs,browser.mjs,worker.mjs,package.json} claimer/
+cp "$SRC"/deploy/claimer.ecosystem.cjs deploy/
 cp "$SRC"/test/*.test.mjs test/
 npm test
 # Ga alleen verder als alle tests slagen.

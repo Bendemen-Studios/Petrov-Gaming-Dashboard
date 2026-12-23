@@ -1,0 +1,54 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {parseEpic,steamCandidates,verifiedSteam,discoverSteam} from '../claimer/discovery.mjs';
+import {createClaimerStore,createClaimerApi,safeOffer} from '../claimer/core.mjs';
+import {claimSteam,claimEpic,exactZero,blocked,owned} from '../claimer/browser.mjs';
+import {createStore} from '../storage.mjs';
+const date=Date.parse('2026-12-23T12:00Z');
+const epic={id:'epic123',title:'Example Game',productSlug:'example-game',categories:[{path:'games'}],price:{totalPrice:{originalPrice:1000,discountPrice:0}},promotions:{promotionalOffers:[{promotionalOffers:[{startDate:'2026-12-23T10:00Z',endDate:'2026-12-24T10:00Z',discountSetting:{discountPercentage:0}}]}]}};
+const feed=elements=>({data:{Catalog:{searchStore:{elements}}}});
+const steam={platform:'Steam',id:'42',title:'Example Game',url:'https://store.steampowered.com/app/42/',endsAt:null};
+const response=(overrides={})=>({'42':{success:true,data:{name:'Example Game',type:'game',is_free:false,price_overview:{initial:1000,final:0,discount_percent:100},...overrides}}});
+test('Epic only active paid base-game 100% discounts',()=>{
+ assert.equal(parseEpic(feed([epic]),date).length,1);
+ assert.equal(parseEpic(feed([{...epic,price:{totalPrice:{originalPrice:0,discountPrice:0}}}]),date).length,0);
+ assert.equal(parseEpic(feed([{...epic,categories:[{path:'games'},{path:'dlc'}]}]),date).length,0);
+ assert.equal(parseEpic(feed([epic]),date+2*86400000).length,0);
+});
+test('Steam candidate verification excludes free weekends, DLC, free-to-play and paid prices',async()=>{
+ const html='<a href="https://store.steampowered.com/app/42/Test/?x=1"><span>-100%</span></a><a href="https://store.steampowered.com/app/43/Test/">-50%</a>';
+ assert.deepEqual(steamCandidates(html),['42']);
+ assert.deepEqual(verifiedSteam('42',response()),steam);
+ assert.equal(verifiedSteam('42',response({is_free:true})),null);
+ assert.equal(verifiedSteam('42',response({type:'dlc'})),null);
+ assert.equal(verifiedSteam('42',response({price_overview:{initial:1000,final:100,discount_percent:90}})),null);
+ assert.equal(verifiedSteam('42',response({price_overview:undefined})),null);
+ const result=await discoverSteam(async u=>new Response(u.includes('appdetails')?JSON.stringify(response()):html));assert.deepEqual(result,[steam]);
+});
+test('claim queue requires opt-in consent, deduplicates, and persists confirmed claims and manual states',async()=>{
+ const store=createStore(':memory:');const c=createClaimerStore(store);
+ const initial=c.settings();assert.equal(initial.enabled,false);assert.equal(initial.autoSteam,false);
+ assert.throws(()=>c.saveSettings({...initial,autoSteam:true}),'Steam risk confirmation required');
+ c.saveSettings({...initial,enabled:true,autoSteam:true,acceptSteamRisk:true});
+ c.upsert([steam]);c.upsert([steam]);assert.equal(c.state().items.length,1);
+ c.result(steam,'attempting','test');assert.equal(await store.get('smart/claims'),null);
+ c.result(steam,'manual','verification required');assert.equal(await store.get('smart/claims'),null);
+ c.result(steam,'claimed','verified');c.result(steam,'claimed','verified again');
+ assert.equal((await(await store.get('smart/claims')).json()).length,1);
+ assert.equal((await(await store.get('smart/notifications')).json()).length,2);
+ c.upsert([steam]);assert.equal(c.state().items[0].status,'claimed');
+ assert.throws(()=>safeOffer({...steam,url:'https://example.com/app/42/'}));
+ const api=createClaimerApi(store),req=new Request('http://localhost/api/claimer/check',{method:'POST'});
+ assert.equal((await(await api.route(req)).json()).queued,true);
+ store.db.close();
+});
+test('browser automation stops before click when shop requires verification or confirmed product/price missing',async()=>{
+ assert.equal(exactZero('€0,00'),true);assert.equal(exactZero('€0,01'),false);
+ assert.equal(blocked('CAPTCHA'),true);assert.equal(owned('Add this game to your library'),false);assert.equal(owned('In your library'),true);
+ let clicked=false;
+ const page={goto:async()=>{},waitForTimeout:async()=>{},url:()=>steam.url,locator:()=>({innerText:async()=> 'CAPTCHA',count:async()=>0,click:()=>{clicked=true}})};
+ assert.equal((await claimSteam(page,steam)).status,'manual');
+ const e=parseEpic(feed([epic]),date)[0];const live={...e,endsAt:new Date(Date.now()+3600000).toISOString()};
+ assert.equal((await claimEpic({...page,url:()=>live.url},live)).status,'manual');
+ assert.equal(clicked,false);
+});
