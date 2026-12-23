@@ -1,4 +1,4 @@
-# Petrov Gaming Dashboard — VPS Edition v1.7.0 — Notification Center+
+# Petrov Gaming Dashboard — VPS Edition v1.8.0 — Personal Gaming Statistics
 
 Een zelfstandige Nederlandse, privé-webapp met dezelfde dashboardindeling als het bestaande ChatGPT-dashboard. De server gebruikt Node.js 22.13+ (22.24 aanbevolen), SQLite en een eventueel bestaande lokale Ollama-server. Geen OpenAI-API-key, npm-package-download of cloudhosting nodig voor de kernapp. De optionele claimer vereist Playwright en Chromium. Internet is wel vereist voor live winkel- en nieuwsgegevens. De bestaande ChatGPT-site en vier berichten blijven onveranderd; deze VPS draait onafhankelijk.
 
@@ -12,6 +12,16 @@ Een zelfstandige Nederlandse, privé-webapp met dezelfde dashboardindeling als h
 - Gamescom: de officiële voucherpagina wordt gecontroleerd. De beschikbaarheid per ticketoptie, losse tickets en live datum-specifieke hotelprijzen zijn niet betrouwbaar via een eenvoudige websiteparser; voeg die handmatig toe met datum, prijs, voorwaarden en bron. Geen verzonnen voorraad.
 - Ramageddon: prijsmetingen voor het RAM-onderdeel uit de catalogus plus nieuwsfeeds; aanvullende consumer-DDR5 benchmarks kunnen via catalog.json worden toegevoegd.
 - Claim CSV van Free Game Claimer wordt op de privé-VPS opgeslagen en tussen apparaten gedeeld. Bestaande browserclaims uit v1.0.0 worden bij openen van dezelfde origin samengevoegd zonder de originele lokale kopie te verwijderen. Automatische claims via de optionele VPS-worker staan standaard uit.
+
+## Nieuw in v1.8.0 — Personal Gaming Statistics
+
+- Tab Statistieken met maand-, jaar- en totaaloverzichten, uitgavencategorieën, grafieken, claimhistorie en speeltijd. Kies EUR, UAH, USD of GBP; valuta worden nooit bij elkaar opgeteld of automatisch omgerekend.
+- Registreer daadwerkelijk betaalde aankopen (games, hardware, abonnementen, overige) op basis van je eigen bonnen. Winkelprijzen, wenslijsten en de gamebibliotheek worden niet als uitgaven geïmporteerd. Voeg afzonderlijke retourbetalingen toe, tot maximaal het betaalde bedrag. Netto = bruto betalingen minus retourbetalingen op hun eigen datum; netto kan in een maand negatief zijn.
+- Prijsvoordeel wordt alleen berekend als een vergelijkbare referentieprijs met bronnotitie is ingevuld. Aankopen met een retourbetaling worden achteraf uitgesloten van de voordeelberekening; duurdere aankopen worden afzonderlijk weergegeven. Dit is gemeten prijsverschil, geen bewijs dat je anders de referentieprijs zou hebben uitgegeven.
+- Bestaande claimhistorie wordt automatisch geteld; dubbele claims op hetzelfde platform worden voor statistieken samengevoegd (originele gegevens blijven intact). Een gratis geclaimde game krijgt alleen een referentiewaarde met een handmatige bronnotitie of een expliciete EUR-lijstprijs die de optionele claimer maximaal zes uur vóór een nieuwe bevestigde claim vastlegde. Geen actuele prijzen als historische waarden, geen geschatte waarde voor oude claims. Onbekende waarden zijn zichtbaar en worden niet als bekende nulprijzen geteld. De totale referentiewaarde van gratis games blijft gescheiden van het aankoopprijsvoordeel.
+- Handmatig gedateerde speelsessies (1–1440 minuten) met optionele koppeling aan een game. De bestaande cumulatieve bibliotheekuren blijven apart zichtbaar: er worden geen historische speelsessies afgeleid uit Steam-totale speeltijd.
+- CSV-export van het uitgavenregister en JSON-export van het geselecteerde rapport. JSON-geldbedragen met achtervoegsel Minor zijn centen (of kopeken); CSV-bedragen zijn hoofdeenheden. Exports worden lokaal in de browser gemaakt en kunnen privégegevens bevatten.
+- Nieuwe SQLite-keys onder stats/*, geen destructieve migratie. De module vraagt geen nieuwe API-sleutel of npm-pakketten; statistieken worden niet aan Gemini, Ollama of notificatiekanalen doorgegeven.
 
 ## Nieuw in v1.7.0 — Notification Center+
 
@@ -224,7 +234,7 @@ umask 077
 tar -czf "$HOME/petrov-gaming-backup-$(date +%Y%m%d-%H%M%S).tar.gz" .
 
 # Installeer alleen programmabestanden; bewaar .env, data en eigen catalogus.
-cp "$SRC"/{server.mjs,logic.mjs,smart.mjs,upgrade.mjs,gamescom.mjs,assistant.mjs,library.mjs,gemini.mjs,deals.mjs,notifications.mjs,notify-sw.js,collectors.mjs,storage.mjs,dashboard.html,package.json,README.md,.gitignore} .
+cp "$SRC"/{server.mjs,logic.mjs,smart.mjs,upgrade.mjs,gamescom.mjs,assistant.mjs,library.mjs,gemini.mjs,deals.mjs,notifications.mjs,notify-sw.js,statistics.mjs,collectors.mjs,storage.mjs,dashboard.html,package.json,README.md,.gitignore} .
 rm -f assistant-mcp.mjs
 mkdir -p claimer
 cp "$SRC"/claimer/{core.mjs,discovery.mjs,browser.mjs,worker.mjs,package.json} claimer/

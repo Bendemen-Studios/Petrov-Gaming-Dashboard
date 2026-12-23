@@ -1,4 +1,5 @@
 import {randomUUID} from 'node:crypto';
+import {claimKey,cleanClaimReference,autoClaimEvidence} from '../statistics.mjs';
 import {amsterdamDay} from '../logic.mjs';
 const defaults={enabled:false,epic:true,steam:true,autoEpic:false,autoSteam:false,intervalHours:6};
 const keys={settings:'claimer/settings',state:'claimer/state'};
@@ -10,7 +11,7 @@ export function safeOffer(x){
  const valid=x.platform==='Steam'?url.origin==='https://store.steampowered.com'&&new RegExp('^/app/'+x.id+'/?$').test(url.pathname):url.origin==='https://store.epicgames.com'&&/^\/(?:[a-z]{2}(?:-[a-zA-Z]{2})?\/)?p\/[a-zA-Z0-9_/-]+$/.test(url.pathname);
  if(!valid||url.username||url.password||url.search||url.hash)throw Error('Onveilige winkel-URL.');
  if(x.endsAt!==null&&(!Number.isFinite(Date.parse(x.endsAt))))throw Error('Ongeldige einddatum.');
- return {platform:x.platform,id:x.id,title:x.title.trim(),url:url.href,endsAt:x.endsAt};
+ const reference=cleanClaimReference(x.reference);return {platform:x.platform,id:x.id,title:x.title.trim(),url:url.href,endsAt:x.endsAt,...(reference?{reference}:{})};
 }
 export function createClaimerStore(store){
  const db=store.db,get=db.prepare('SELECT v FROM kv WHERE k=?'),put=db.prepare('INSERT INTO kv(k,v) VALUES(?,?) ON CONFLICT(k) DO UPDATE SET v=excluded.v');
@@ -43,7 +44,7 @@ export function createClaimerStore(store){
    const was=item.status;item.status=status;item.message=String(message).slice(0,300);item.lastAttempt=new Date().toISOString();
    if(status==='claimed'&&was!=='claimed'){
     const claims=read('smart/claims',[]),claim={date:amsterdamDay(),platform:item.platform,store:item.platform,title:item.title,url:item.url};
-    if(!claims.some(c=>c.platform===claim.platform&&c.url===claim.url)&&claims.length<50000){claims.unshift(claim);claims.sort((a,b)=>b.date.localeCompare(a.date));write('smart/claims',claims)}
+    if(!claims.some(c=>c.platform===claim.platform&&c.url===claim.url)&&claims.length<50000){claims.unshift(claim);claims.sort((a,b)=>b.date.localeCompare(a.date));write('smart/claims',claims);const evidence=autoClaimEvidence(claim,item.reference,item.lastAttempt);if(evidence){const values=read('stats/claimEvidence',{});const k=claimKey(claim);if(!values[k]){values[k]=evidence;write('stats/claimEvidence',values)}}}
     const notes=read('smart/notifications',[]);notes.unshift({id:randomUUID(),type:'claim',title:item.title,details:'Bevestigd toegevoegd aan je '+item.platform+'-bibliotheek.',date:claim.date,createdAt:item.lastAttempt,url:item.url,read:false});write('smart/notifications',notes)
    }
    if(status==='manual'&&was!=='manual'){

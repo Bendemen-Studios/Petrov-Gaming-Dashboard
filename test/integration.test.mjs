@@ -89,6 +89,13 @@ test('HTTP server auth, source data, same origin, Ollama request and manual hist
  const sw=await fetch(base+'/notify-sw.js',{headers});assert.equal(sw.status,200);assert.match(await sw.text(),/notificationclick/);
  assert.equal((await fetch(base+'/api/notify/settings',{method:'POST',headers:{...apiHeaders,origin:'https://untrusted.example'},body:'{}'})).status,403);
  assert.equal((await fetch(base+'/api/notify/settings',{method:'POST',headers:apiHeaders,body:JSON.stringify({...notifications.settings,digestEnabled:false})})).status,200);
+ const st=await (await fetch(base+'/api/statistics?period=all',{headers})).json();assert.equal(st.claimStats.total,1);assert.equal(st.claimStats.unknown,1);
+ assert.equal((await fetch(base+'/api/statistics')).status,401);
+ const entry=JSON.stringify({title:'Recorded purchase',date:claim.date,currency:'EUR',kind:'game',paid:4.99});
+ assert.equal((await fetch(base+'/api/statistics/purchase',{method:'POST',headers:{...apiHeaders,origin:'https://untrusted.example'},body:entry})).status,403);
+ const savedStats=await fetch(base+'/api/statistics/purchase?period=all',{method:'POST',headers:apiHeaders,body:entry});assert.equal(savedStats.status,200);assert.equal((await savedStats.json()).totals.EUR.netMinor,499);
+ assert.equal((await fetch(base+'/api/statistics?period=2026-13',{headers})).status,400);
+ assert.equal((await (await fetch(base+'/api/notify',{headers})).json()).settings.digestEnabled,false);
  const dh=await (await fetch(base+'/api/deals',{headers})).json();assert.ok(dh.groups.some(g=>g.id==='hw:1167136'));assert.equal(dh.groups[0].lowest.price,100);
  assert.equal((await fetch(base+'/api/deals')).status,401);
  assert.equal((await fetch(base+'/api/deals/alert',{method:'POST',headers:{...apiHeaders,origin:'https://untrusted.example'},body:'{}'})).status,403);

@@ -10,7 +10,7 @@ export function parseEpic(data,now=Date.now()){
   const slug=x.catalogNs?.mappings?.find(m=>m.pageType==='productHome')?.pageSlug||x.offerMappings?.find(m=>m.pageType==='productHome')?.pageSlug||x.productSlug;
   const base=x.categories?.some(c=>c.path==='games'||c.path==='games/edition/base')&&!x.categories?.some(c=>/dlc|add.on|demo/i.test(c.path));
   if(!base||!active||!(p?.originalPrice>0)||p.discountPrice!==0||typeof slug!=='string'||!/^[-a-zA-Z0-9_/]+$/.test(slug)||typeof x.id!=='string'||!/^[-a-zA-Z0-9_]{1,160}$/.test(x.id)||(typeof x.title!=='string'||!x.title.trim()))continue;
-  out.push({platform:'Epic',id:x.id,title:x.title.slice(0,220),url:'https://store.epicgames.com/en-US/p/'+slug.replace(/\/home$/,''),endsAt:new Date(active.endDate).toISOString()});
+  out.push({platform:'Epic',id:x.id,title:x.title.slice(0,220),url:'https://store.epicgames.com/en-US/p/'+slug.replace(/\/home$/,''),endsAt:new Date(active.endDate).toISOString(),...(p.currencyCode==='EUR'&&p.currencyInfo?.decimals===2&&Number.isSafeInteger(p.originalPrice)&&p.originalPrice>0?{reference:{currency:'EUR',minor:p.originalPrice,observedAt:new Date(now).toISOString()}}:{})});
  }
  return out;
 }
@@ -19,10 +19,10 @@ export function steamCandidates(html){
  for(const m of html.matchAll(/<a\b[^>]*href=["']https:\/\/store\.steampowered\.com\/app\/(\d{1,10})\/[^"']*["'][^>]*>[\s\S]*?<\/a>/gi))if(/(?:-100%|−100%)/.test(m[0]))ids.add(m[1]);
  return [...ids].slice(0,40);
 }
-export function verifiedSteam(id,p){
+export function verifiedSteam(id,p,now=Date.now()){
  const d=p?.[id]?.data,price=d?.price_overview;
  if(!p?.[id]?.success||d?.type!=='game'||d.is_free!==false||!(price?.initial>0)||price.final!==0||price.discount_percent!==100||typeof d.name!=='string')return null;
- return {platform:'Steam',id,title:d.name.slice(0,220),url:'https://store.steampowered.com/app/'+id+'/',endsAt:null};
+ return {platform:'Steam',id,title:d.name.slice(0,220),url:'https://store.steampowered.com/app/'+id+'/',endsAt:null,...(price.currency==='EUR'&&Number.isSafeInteger(price.initial)&&price.initial>0?{reference:{currency:'EUR',minor:price.initial,observedAt:new Date(now).toISOString()}}:{})};
 }
 export async function discoverEpic(fetcher=fetch){return parseEpic(await get(epicURL,fetcher,'json'))}
 export async function verifySteam(id,fetcher=fetch){return verifiedSteam(id,await get('https://store.steampowered.com/api/appdetails?appids='+id+'&cc=nl&l=english',fetcher,'json'))}
