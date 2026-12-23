@@ -1,0 +1,21 @@
+[Unit]
+Description=Petrov Gaming Dashboard
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=petrov-gaming
+Group=petrov-gaming
+WorkingDirectory=/opt/petrov-gaming
+ExecStart=/usr/bin/node --env-file-if-exists=.env server.mjs
+Restart=on-failure
+UMask=0077
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/opt/petrov-gaming/data
+
+[Install]
+WantedBy=multi-user.target

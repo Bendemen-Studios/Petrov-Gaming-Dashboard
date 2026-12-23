@@ -1,0 +1,340 @@
+<!doctype html>
+<html lang="nl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="dark"><title>Petrov Gaming Dashboard</title><style>
+:root{color-scheme:dark;--bg:#0b0d13;--panel:#141823;--line:#272e40;--muted:#a9b5cb;--ink:#f3f6fe;--accent:#b4ed77;--blue:#a8b8ff}*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 75% -10%,#233253 0,transparent 46%),var(--bg);color:var(--ink);font:16px/1.5 system-ui,sans-serif}a{color:inherit}button{font:inherit;cursor:pointer}button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--accent);outline-offset:3px}.shell{max-width:1220px;margin:auto;padding:0 40px 60px}.mast{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:24px 0;border-bottom:1px solid var(--line);font-size:.875rem}.brand{display:flex;align-items:center;gap:12px;letter-spacing:.08em;font-weight:800}.logo{width:37px;height:37px;display:grid;place-items:center;background:var(--accent);color:#182511;border-radius:10px;font-weight:950;letter-spacing:0}.private{color:var(--muted);padding:4px 11px;border:1px solid var(--line);border-radius:20px;white-space:nowrap}.intro{padding:42px 0 25px}.eyebrow{font-size:.84rem;letter-spacing:.18em;color:var(--accent);font-weight:800;text-transform:uppercase}h1{font-size:clamp(2.4rem,7vw,5rem);line-height:1;letter-spacing:-.07em;margin:12px 0 13px}h2,h3{line-height:1.17;margin:0 0 10px}p{margin:0 0 12px}.muted{color:var(--muted)}.lead{max-width:610px}.nav,.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.nav{border-bottom:1px solid var(--line);padding:0 0 12px;margin-bottom:22px}.tab,.pill,.secondary,.primary{border:1px solid var(--line);background:#191f2c;color:var(--ink);border-radius:9px;padding:8px 13px;text-decoration:none}.tab[aria-selected=true],.pill[aria-pressed=true]{color:#141d0e;background:var(--accent);border-color:var(--accent);font-weight:750}.primary{background:var(--accent);color:#141d0e;border-color:var(--accent);font-weight:750}.grid{display:grid;grid-template-columns:1.35fr 1fr;gap:16px}.cards{display:grid;gap:10px}.panel{padding:22px;border:1px solid var(--line);background:var(--panel);border-radius:17px;min-width:0}.status{border:1px solid #485275;background:#202842;color:#c7d2ff;padding:3px 9px;border-radius:20px;font-size:.81rem;white-space:nowrap}.panelhead{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;margin-bottom:12px}.stamp{font-size:.82rem;color:var(--muted)}.slotrow{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:12px 0 17px}.slotrow .pill{padding:7px 4px;white-space:nowrap}.line{padding:14px 0;border-bottom:1px solid var(--line)}.line:last-child{border-bottom:0}.product{display:flex;gap:10px;justify-content:space-between;align-items:center}.product strong,.entry strong{overflow-wrap:anywhere}.price{text-align:right;white-space:nowrap;color:var(--accent);font-variant-numeric:tabular-nums}.tag{color:var(--blue);font-size:.82rem}.entry{padding:14px;background:#1a2030;border:1px solid var(--line);border-radius:11px}.entry p{margin:6px 0}.entry a{color:var(--accent);display:inline-block;margin-top:3px}.chart{width:100%;height:auto;margin:10px 0}.chart-labels{display:flex;justify-content:space-between;color:var(--muted);font-size:.86rem}input[type=search],select{border:1px solid var(--line);background:#191f2c;color:var(--ink);border-radius:9px;padding:9px 12px;max-width:100%;font:inherit}.empty{padding:15px 0;color:var(--muted)}.quote{border-left:3px solid var(--accent);padding-left:12px}.foot{margin-top:22px;color:var(--muted);font-size:.85rem}.hidden,[hidden]{display:none!important}@media(max-width:720px){.shell{padding:0 17px 35px}.mast{padding:16px 0}.intro{padding:32px 0 20px}.grid{grid-template-columns:1fr}.panel{padding:16px}.nav{gap:6px}.tab{padding:8px 10px}.product{align-items:flex-start}.slotrow{gap:5px}}
+.case-actions{display:flex;gap:8px;align-items:center}.case-actions .secondary{white-space:nowrap} .offer-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,235px),1fr));gap:10px;margin-top:16px}.field{display:grid;gap:4px;margin:12px 0}.field input,.claimfile{font:inherit;background:#191f2c;color:var(--ink);border:1px solid var(--line);border-radius:9px;padding:8px;min-width:0;width:100%}.row [type=file]{width:min(100%,410px)}.form-status{min-height:1.55em;margin-top:10px}.muted-link{color:var(--muted);font-size:.875rem}@media(max-width:520px){.case-actions{align-items:flex-end;flex-direction:column}.case-actions .secondary{font-size:.86rem}} .upgrade-summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.upgrade-grid{display:grid;grid-template-columns:minmax(90px,.55fr) repeat(2,minmax(0,1fr));gap:0 12px;margin-top:18px}.upgrade-grid>div{border-top:1px solid var(--line);padding:12px 0;min-width:0}.upgrade-cell{display:grid;gap:7px;overflow-wrap:anywhere;align-content:start}.upgrade-label{font-weight:750}.upgrade-bottom{margin-top:16px}.ok{background:#263b22;border-color:#587447;color:#b4ed77}.conflict{background:#421f29;border-color:#95475b;color:#ffb1bd}@media(max-width:620px){.upgrade-summary{grid-template-columns:1fr}.upgrade-grid{gap:0 7px;grid-template-columns:minmax(70px,.7fr) repeat(2,minmax(0,1fr));font-size:.86rem}.upgrade-cell .secondary{padding:5px 7px;font-size:.81rem}.upgrade-grid strong{overflow-wrap:anywhere}} </style></head>
+<body><main class="shell"><header class="mast"><div class="brand"><div class="logo" aria-hidden="true">G</div> PETROV GAMING</div><span class="private">Privé · VPS v1.2.0</span></header>
+<section class="intro"><div class="eyebrow">Jouw game- en hardwareoverzicht</div><h1>Petrov Gaming Dashboard</h1><p class="lead muted">Gratis games, Steam-deals, je volgende pc-upgrade en Gamescom op één plek.</p></section>
+<nav class="nav" role="tablist" aria-label="Dashboard"><button class="tab" data-tab="updates">Updates</button><button class="tab" data-tab="games">Games</button><button class="tab" data-tab="steam">Steam-lijst</button><button class="tab" data-tab="hardware">Hardware</button><button class="tab" data-tab="compare">Vergelijker</button><button class="tab" data-tab="upgrade">PC Upgrade</button><button class="tab" data-tab="claims">Claimhistorie</button><button class="tab" data-tab="ram">Ramageddon</button><button class="tab" data-tab="gamescom">Gamescom</button><button class="tab" data-tab="assistant">AI-assistent</button><button class="tab" data-tab="sources">Bronnen &amp; status</button><button class="tab" data-tab="alerts">Prijsalarmen</button><button class="tab" data-tab="notifications">Meldingen <span id="unread-count"></span></button><button class="tab" data-tab="settings">Instellingen</button></nav>
+<section id="content" aria-live="polite"></section><div class="foot">Nederlandse tijd · Geen automatische claims, aankopen of boekingen.</div></main>
+<script>
+let hardware=[],ids=[],ramSku=null,wishlistUrl='https://store.steampowered.com/wishlist/';
+const priceNames={'45024':'Behuizing & koeling','53757':'Processor, moederbord & RAM'};
+let listNames={...priceNames}, selectedSku=null, offers=[], shopState='laden', nameOpen=false, claimFilter='', claimStatus='';
+let steam={date:null,items:[]}, steamQ='', steamCurrency='EUR', steamSort='priority', steamPage=1, steamState='laden', steamSelected=null, historyRange=30;
+let priceShop='Megekko', historyEpoch=0, compareSort='product';
+const extension='https://chromewebstore.google.com/detail/free-game-claimer-epic-st/mndghaafpgiinfecbbbcppppiblmjepk';
+let claims=[];try{const x=JSON.parse(localStorage.getItem('petrov-claims-v1')||'[]');if(Array.isArray(x))claims=x}catch{}
+const slots=['10:00','12:00','20:00','22:00'], slotLabels=['Dagoverzicht en prijzen','Nieuwe deals en releases','Gamingnieuws en Gamescom','Laatste claims en vooruitblik'];
+const euro=new Intl.NumberFormat('nl-NL',{style:'currency',currency:'EUR'});const box=document.querySelector('#content');
+let tab='updates', slot=slots.filter(s=>s<=new Intl.DateTimeFormat('en-GB',{timeZone:'Europe/Amsterdam',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).format(new Date())).at(-1)||'22:00', range=30, list='all', q='', feed=[], loadState='laden', gamesFilter='all';
+const enc=s=>String(s??'').replace(/[&<>"']/g,x=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[x]));
+const source=u=>{try{const x=new URL(u);return x.protocol==='https:'?enc(x.href):''}catch{return ''}};
+const title=(name,description)=>'<div class="panelhead"><div><h2>'+name+'</h2><p class="muted">'+description+'</p></div></div>';
+const status=()=>loadState==='laden'?'Updates laden…':loadState==='fout'?'Updates niet bereikbaar':feed.length?'Lokale updatefeed':'Nog geen updates ontvangen';
+const entries=xs=>'<div class="cards">'+xs.map(x=>'<article class="entry"><span class="tag">'+enc(x.category)+'</span><br><strong>'+enc(x.title)+'</strong><p>'+enc(x.details)+'</p>'+(source(x.url)?('<a href="'+source(x.url)+'" target="_blank" rel="noopener noreferrer">Bron bekijken</a>'):'')+'</article>').join('')+'</div>';
+function feedFor(categories){return feed.flatMap(x=>x.items.filter(y=>categories.includes(y.category))).slice(0,8)}
+let discovered={date:null,items:[]};
+async function loadDiscover(){try{const r=await fetch('/api/discover');if(r.ok)discovered=await r.json()}catch{}if(tab==='games')render()}
+let aiAnswer='',aiPrompt='',aiBusy=false,systemStatus=null,taskStatus='',systemBusy=false;
+async function loadCatalog(){
+ try{const res=await fetch('/api/catalog');if(!res.ok)return;const payload=await res.json();const data=payload.products;if(source(payload.wishlistUrl))wishlistUrl=payload.wishlistUrl;if(Array.isArray(data)){hardware=data.map(p=>[p.list,p.category,p.name,p.reference||0]);ids=data.map(p=>p.sku);ramSku=data.find(p=>/DDR[45]|RAM|geheugen/i.test(p.category+' '+p.name))?.sku||null;if(!ids.includes(selectedSku))selectedSku=ramSku||ids[0]||null;if(['hardware','compare','ram','alerts','games'].includes(tab)||(tab==='upgrade'&&!upgradeEdit))render()}}catch{}
+}
+async function loadHealth(){try{const r=await fetch('/api/health');if(r.ok)systemStatus=await r.json()}catch{}if(tab==='sources')render()}
+async function manualTask(path){if(systemBusy)return;systemBusy=true;taskStatus='Bezig met broncontrole…';render();try{const r=await fetch(path,{method:'POST'});const d=await r.json();if(!r.ok)throw Error(d.error||'Mislukt');taskStatus='Controle voltooid.';await Promise.all([hydrate(),loadOffers(),loadSteam(),loadHealth(),loadCatalog(),loadDiscover(),loadSmart(),loadUpgrade(false)]);}catch(e){taskStatus=e.message;}finally{systemBusy=false;render()}}
+let smartSettings={currency:'EUR',startTab:'updates',alertsEnabled:true}, smartAlerts=[], notices=[], unread=0, noticeTotal=0, smartError='', smartBusy=false, alertKind='steam', alertProduct='', alertCurrency='EUR', alertTarget='', editAlertId=null;
+const navLabels={updates:'Updates',games:'Games',steam:'Steam-lijst',hardware:'Hardware',compare:'Vergelijker',upgrade:'PC Upgrade',claims:'Claimhistorie',ram:'Ramageddon',gamescom:'Gamescom',assistant:'AI-assistent',sources:'Bronnen & status',alerts:'Prijsalarmen',notifications:'Meldingen',settings:'Instellingen'};
+const options=(values,current)=>values.map(([k,v])=>'<option value="'+enc(k)+'" '+(String(k)===String(current)?'selected':'')+'>'+enc(v)+'</option>').join('');
+async function smartApi(path,data){
+ const r=await fetch('/api/smart/'+path,data===undefined?{cache:'no-store'}:{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)});
+ const j=await r.json();if(!r.ok)throw Error(j.error||'Verzoek mislukt');return j;
+}
+function badgeUpdate(){const e=document.querySelector('#unread-count');if(e)e.textContent=unread?'('+unread+')':''}
+async function loadSmart(){
+ try{const [a,n]=await Promise.all([smartApi('alerts'),smartApi('notifications')]);smartAlerts=a.alerts;notices=n.notifications;unread=n.unread;noticeTotal=n.total;badgeUpdate();if(['notifications','alerts'].includes(tab)&&!document.querySelector('#alert-form :focus'))render()}
+ catch(e){smartError=e.message;if(['notifications','alerts'].includes(tab))render()}
+}
+function alertOptions(){return alertKind==='steam'?steam.items.map(x=>[String(x.id),x.name]):hardware.map((p,i)=>[ids[i],p[2]])}
+function beginAlert(kind,id){alertKind=kind;alertProduct=String(id);alertCurrency=kind==='steam'&&steamCurrency==='UAH'?'UAH':'EUR';alertTarget='';editAlertId=null;tab='alerts';smartError='';render();document.querySelector('#alert-target')?.focus()}
+function renderSmart(){
+ if(tab==='alerts'){
+  const products=alertOptions();
+  if(!products.some(([id])=>id===alertProduct)){if(editAlertId&&alertProduct)products.unshift([alertProduct,smartAlerts.find(a=>a.id===editAlertId)?.name||alertProduct]);else alertProduct=products[0]?.[0]||''}
+  box.innerHTML='<div class="grid"><section class="panel">'+title('Prijsalarmen','Een melding zodra een nieuwe prijs je doel bereikt. Hardware: bestelbare productprijs, zonder verzending.')+
+  (!smartSettings.alertsEnabled?'<p class="entry">Prijsalarmen zijn gepauzeerd via Instellingen.</p>':'')+
+  '<form id="alert-form"><label class="field">Type<select id="alert-kind">'+options([['steam','Steam'],['hardware','Hardware']],alertKind)+'</select></label><label class="field">Product<select id="alert-product" required>'+options(products,alertProduct)+'</select></label><label class="field">Valuta<select id="alert-currency">'+options(alertKind==='steam'?[['EUR','EUR – Nederland'],['UAH','UAH – Oekraïne']]:[['EUR','EUR']],alertCurrency)+'</select></label><label class="field">Doelprijs<input id="alert-target" type="number" min="0" max="1000000" step="0.01" value="'+enc(alertTarget)+'" required></label><button class="primary" '+(smartBusy||!products.length?'disabled':'')+' type="submit">'+(editAlertId?'Wijziging opslaan':'Alarm aanmaken')+'</button> '+(editAlertId?'<button type="button" class="secondary" data-smart-cancel>Annuleren</button>':'')+'</form><p class="form-status" role="status">'+enc(smartError)+'</p></section><aside class="panel">'+title('Jouw alarmen',smartAlerts.length+' ingesteld')+
+   (smartAlerts.length?smartAlerts.map(a=>'<article class="entry"><div class="product"><strong>'+enc(a.name)+'</strong><span class="price">'+(a.currency==='UAH'?uah:euro).format(a.target)+'</span></div><p class="stamp">'+(a.enabled?(a.hit?'Doel bereikt':'Actief'):'Gepauzeerd')+' · '+a.currency+(a.last?' · '+enc(a.last.date)+' · '+(a.currency==='UAH'?uah:euro).format(a.last.price):' · nog geen meting van vandaag')+'</p><div class="row"><button class="secondary" data-edit-alert="'+enc(a.id)+'">Bewerken</button><button class="secondary" data-toggle-alert="'+enc(a.id)+'">'+(a.enabled?'Pauzeren':'Activeren')+'</button><button class="secondary" data-delete-alert="'+enc(a.id)+'">Verwijderen</button></div></article>').join(''):'<p class="empty">Nog geen prijsalarmen.</p>')+'</aside></div>';
+ }
+ if(tab==='notifications'){
+  box.innerHTML='<section class="panel">'+title('Meldingen',unread+' ongelezen · '+noticeTotal+' totaal')+'<button class="secondary" data-read-all '+(!unread?'disabled':'')+'>Alles als gelezen markeren</button><p class="form-status">'+enc(smartError)+'</p><div class="cards">'+(notices.length?notices.map(n=>'<article class="entry"><div class="product"><strong>'+enc(n.title)+'</strong><span class="status">'+(n.read?'Gelezen':'Nieuw')+'</span></div><p>'+enc(n.details)+'</p><p class="stamp">'+enc(n.date)+'</p><div class="row">'+(source(n.url)?'<a href="'+source(n.url)+'" target="_blank" rel="noopener noreferrer">Bekijk aanbieding</a>':'')+(!n.read?'<button class="secondary" data-read-notice="'+enc(n.id)+'">Markeer gelezen</button>':'')+'</div></article>').join(''):'<p class="empty">Geen meldingen. Prijsalarmen verschijnen hier zodra een doelprijs wordt bereikt.</p>')+'</div>'+(noticeTotal>500?'<p class="foot">De nieuwste 500 meldingen worden weergegeven; oudere meldingen blijven bewaard.</p>':'')+'</section>';
+ }
+ if(tab==='settings'){
+  box.innerHTML='<div class="grid"><section class="panel">'+title('Persoonlijke instellingen','Deze voorkeuren worden op je VPS opgeslagen.')+'<form id="smart-settings"><label class="field">Standaard Steam-valuta<select name="currency">'+options([['EUR','EUR'],['UAH','UAH'],['Beide','Beide']],smartSettings.currency)+'</select></label><label class="field">Startpagina<select name="startTab">'+options(Object.entries(navLabels),smartSettings.startTab)+'</select></label><label class="row"><input type="checkbox" name="alertsEnabled" '+(smartSettings.alertsEnabled?'checked':'')+'> Prijsalarmmeldingen inschakelen</label><p class="foot">Meldingen volgen de bestaande automatische prijscontroles. Geen aankopen of claims.</p><button class="primary" type="submit" '+(smartBusy?'disabled':'')+'>Instellingen opslaan</button></form><p class="form-status" role="status">'+enc(smartError)+'</p></section><aside class="panel">'+title('Dashboard en bronnen','Je bestaande VPS-configuratie blijft behouden.')+'<p>Versie 1.2.0 · PC Upgrade Center</p><p>Briefings: 10:00, 12:00, 20:00, 22:00 (Nederlandse tijd).</p><p>Claimhistorie: gedeeld tussen je browsers via de privé-VPS.</p><div class="row"><button class="secondary" data-tab="hardware">Wensenlijstnamen</button><button class="secondary" data-tab="sources">Bronnen & status</button></div></aside></div>';
+ }
+}
+
+const upgradeSlots={cpu:'Processor',motherboard:'Moederbord',ram:'Werkgeheugen',gpu:'Videokaart',psu:'Voeding',case:'Behuizing',cooler:'CPU-koeling',storage:'Opslag',fans:'Ventilatoren'};
+const upgradeSpecs={
+ cpu:[['socket','Socket (bijv. AM5)','text']],motherboard:[['socket','CPU-socket','text'],['ramType','Geheugentype (DDR4 / DDR5)','text'],['formFactor','Formaat (ATX, mATX, ITX)','text'],['ramSlots','Aantal DIMM-slots','number'],['maxRamGb','Maximaal RAM (GB)','number']],
+ ram:[['ramType','Geheugentype','text'],['capacityGb','Capaciteit per set (GB)','number'],['modules','Aantal modules per set','number']],gpu:[['lengthMm','Lengte (mm)','number'],['recommendedPsuW','Door fabrikant aanbevolen voeding (W)','number']],
+ psu:[['watts','Vermogen (W)','number'],['formFactor','Formaat (ATX / SFX)','text']],case:[['motherboardFormats','Ondersteunde moederbordformaten, komma-gescheiden','text'],['psuFormats','Ondersteunde voedingsformaten, komma-gescheiden','text'],['maxGpuMm','Maximale GPU-lengte (mm)','number'],['maxCoolerMm','Maximale luchtkoelerhoogte (mm)','number'],['radiatorsMm','Ondersteunde radiatoren (mm), komma-gescheiden','text']],
+ cooler:[['sockets','Ondersteunde sockets, komma-gescheiden','text'],['heightMm','Luchtkoelerhoogte (mm, indien relevant)','number'],['radiatorMm','Radiatorformaat (mm, indien relevant)','number']],storage:[],fans:[]
+};
+let upgradeData=null,upgradeEdit=null,upgradeError='',upgradeBusy=false;
+async function upgradeApi(data){
+ const r=await fetch('/api/upgrade',data===undefined?{cache:'no-store'}:{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)});
+ const j=await r.json();if(!r.ok)throw Error(j.error||'Configuratie niet bereikbaar');return j;
+}
+async function loadUpgrade(redraw=true){
+ try{upgradeData=await upgradeApi();if(redraw&&tab==='upgrade'&&!upgradeEdit)render()}
+ catch(e){upgradeError=e.message;if(redraw&&tab==='upgrade')render()}
+}
+function editUpgrade(group,slot){upgradeEdit={group,slot};upgradeError='';render();document.querySelector('#upgrade-name')?.focus();document.querySelector('#upgrade-form')?.scrollIntoView({block:'nearest'})}
+async function removeUpgrade(group,slot){
+ if(upgradeBusy||!confirm('Dit onderdeel uit de configuratie verwijderen?'))return;
+ const build=structuredClone(upgradeData.build);delete build[group][slot];await writeUpgrade(build);
+}
+async function writeUpgrade(build){
+ if(upgradeBusy)return;upgradeBusy=true;upgradeError='';
+ try{upgradeData=await upgradeApi(build);upgradeEdit=null;upgradeError='Configuratie opgeslagen.'}
+ catch(e){upgradeError=e.message}finally{upgradeBusy=false;render()}
+}
+async function saveUpgradeForm(form){
+ const build=structuredClone(upgradeData.build),fd=new FormData(form);
+ if(form.id==='upgrade-budget'){const b=fd.get('budget');build.budget=b===''?null:Number(b);await writeUpgrade(build);return}
+ const {group,slot}=upgradeEdit,specs={};
+ for(const [key,,type] of upgradeSpecs[slot]){const v=fd.get('spec-'+key);if(v!=='')specs[key]=type==='number'?Number(v):v}
+ build[group][slot]={name:fd.get('name'),quantity:Number(fd.get('quantity')),sku:fd.get('sku')||null,manualPrice:fd.get('manualPrice')===''?null:Number(fd.get('manualPrice')),specs};
+ await writeUpgrade(build);
+}
+function renderUpgrade(){
+ if(!upgradeData){box.innerHTML='<section class="panel">'+title('PC Upgrade Center','Beheer je huidige pc en geplande upgrades.')+'<p class="muted">'+enc(upgradeError||'Configuratie laden…')+'</p><button class="secondary" data-upgrade-reload>Vernieuwen</button></section>';return}
+ const {build,checks,budget}=upgradeData;
+ const component=(group,slot)=>{const c=build[group][slot];return '<div class="upgrade-cell">'+(c?'<strong>'+enc(c.name)+'</strong><span class="stamp">'+c.quantity+' ×'+(c.sku?' · gekoppelde winkelprijzen':' · handmatig')+'</span>':'<span class="muted">Niet ingevuld</span>')+'<div class="row"><button class="secondary" data-upgrade-group="'+group+'" data-upgrade-edit="'+slot+'">'+(c?'Bewerken':'Toevoegen')+'</button>'+(c?'<button class="secondary" data-upgrade-group="'+group+'" data-upgrade-remove="'+slot+'">Verwijder</button>':'')+'</div></div>'};
+ let form='';
+ if(upgradeEdit){const {group,slot}=upgradeEdit,c=build[group][slot]||{name:'',quantity:1,sku:null,manualPrice:null,specs:{}};
+ const choices=[['','Geen cataloguskoppeling'],...hardware.map((p,i)=>[ids[i],p[2]])];if(c.sku&&!ids.includes(c.sku))choices.push([c.sku,c.name+' (oude koppeling)']);
+ form='<form class="entry" id="upgrade-form"><h3>'+enc(upgradeSlots[slot])+' · '+(group==='current'?'Huidige pc':'Geplande upgrade')+'</h3><div class="row"><label class="field">Onderdeel uit wensenlijsten<select id="upgrade-sku" name="sku">'+options(choices,c.sku||'')+'</select></label></div><label class="field">Naam<input id="upgrade-name" name="name" required maxlength="200" value="'+enc(c.name)+'"></label><label class="field">Aantal sets / stuks<input type="number" name="quantity" min="1" max="100" step="1" value="'+c.quantity+'" required></label><label class="field">Handmatige reserveprijs per set/stuk (EUR; optioneel)<input type="number" name="manualPrice" min="0" max="25000" step="0.01" value="'+enc(c.manualPrice??'')+'"></label><h3>Specificaties</h3><p class="muted">Vul alleen gecontroleerde specificaties in; onbekend mag leeg blijven. Cataloguskoppeling vult geen specs automatisch in.</p>'+upgradeSpecs[slot].map(([key,l,type])=>'<label class="field">'+enc(l)+'<input name="spec-'+key+'" type="'+type+'" '+(type==='number'?'min="1" max="100000" step="'+(['ramSlots','modules'].includes(key)?'1':'any')+'"':'maxlength="150"')+' value="'+enc(c.specs[key]??'')+'"></label>').join('')+'<div class="row"><button type="submit" class="primary">Opslaan</button><button type="button" class="secondary" data-upgrade-cancel>Annuleren</button></div></form>'}
+ const amount=x=>x===null?'Onbekend':euro.format(x);
+ const conflicts=checks.filter(c=>c.status==='conflict').length,unknown=checks.filter(c=>c.status==='unknown').length;
+ box.innerHTML='<section class="panel">'+title('PC Upgrade Center','Je huidige computer, volgende upgrade en budget op één plek.')+'<div class="upgrade-summary"><div class="entry"><span class="stamp">Geschatte geplande kosten</span><h2>'+amount(budget.knownTotal)+'</h2><p class="muted">'+budget.unpriced+' zonder prijs · '+budget.unknownShipping+' zonder bevestigde verzending</p></div><div class="entry"><span class="stamp">Resterend budget (voorlopig)</span><h2>'+amount(budget.remaining)+'</h2><p class="muted">'+(budget.complete?'Alle opgenomen schattingen zijn volledig.':'Onvolledig; werkelijk totaal kan afwijken.')+'</p></div><div class="entry"><span class="stamp">Compatibiliteitschecks</span><h2>'+conflicts+' conflicten</h2><p class="muted">'+unknown+' nog niet te beoordelen</p></div></div><form class="row" id="upgrade-budget"><label class="field">Upgradebudget (EUR)<input type="number" min="0" max="1000000" step="0.01" name="budget" value="'+enc(build.budget??'')+'" placeholder="Geen budget"></label><button class="primary">Budget opslaan</button><button class="secondary" type="button" data-upgrade-reload>Vernieuwen</button></form><p class="form-status" role="status">'+enc(upgradeError)+'</p>'+form+'<div class="upgrade-grid"><strong>Onderdeel</strong><strong>Huidige pc</strong><strong>Geplande upgrade</strong>'+Object.keys(upgradeSlots).map(slot=>'<div class="upgrade-label">'+enc(upgradeSlots[slot])+'</div>'+component('current',slot)+component('planned',slot)).join('')+'</div></section><div class="grid upgrade-bottom"><section class="panel">'+title('Compatibiliteit','Geplande onderdelen vervangen het overeenkomstige huidige onderdeel.')+'<p class="muted">Checks zijn gebaseerd op ingevulde specificaties, geen volledige garantie. Controleer BIOS, QVL, kabels, koeler/RAM-speling en fabrikantdocumentatie zelf.</p>'+checks.map(c=>'<div class="line"><div class="product"><strong>'+enc(c.label)+'</strong><span class="status '+(c.status==='ok'?'ok':c.status==='conflict'?'conflict':'')+'">'+({ok:'Past',conflict:'Conflict',unknown:'Onbekend'}[c.status])+'</span></div><p class="stamp">'+enc(c.detail)+'</p></div>').join('')+'</section><section class="panel">'+title('Upgradebudget & aanbiedingen','Alleen geplande onderdelen tellen mee. Bekende totaalprijzen staan vooraan; onbekende verzending blijft apart.')+(budget.lines.length?budget.lines.map(l=>'<article class="entry"><div class="product"><strong>'+enc(l.name)+' × '+l.quantity+'</strong><span class="price">'+amount(l.estimate)+'</span></div><p class="stamp">'+(l.manual?'Handmatige schatting':l.quote?enc(l.quote.shop)+' · gemeten '+enc(l.quote.date):'Geen bruikbare aanbieding')+(l.shipping===null?' · verzending onbekend':' · verzending '+amount(l.shipping))+'</p>'+l.quotes.map(o=>'<div class="line"><div class="product"><strong>'+enc(o.shop)+'</strong><span class="price">'+amount(o.delivered??o.subtotal)+'</span></div><p class="stamp">'+enc(o.stock)+' · '+enc(o.date)+' · '+(o.delivered===null?'verzending onbekend':('incl. '+amount(o.shipping)+' verzending'))+'</p>'+(source(o.url)?'<a href="'+source(o.url)+'" target="_blank" rel="noopener noreferrer">Winkel</a>':'')+'</div>').join('')+'</article>').join(''):'<p class="empty">Nog geen geplande upgrades.</p>')+'<p class="foot">Oude prijzen zijn gedateerde indicaties. Bij meerdere stuks of meerdere winkels zijn winkelwagen-/verzendtarieven niet gegarandeerd. '+budget.stale+' gekozen offertes zijn ouder dan vandaag.</p></section></div>';
+}
+
+function render(){
+ document.querySelectorAll('.tab').forEach(b=>{b.setAttribute('aria-selected',b.dataset.tab===tab);b.setAttribute('role','tab')});
+ if(['alerts','notifications','settings'].includes(tab))renderSmart();
+ if(tab==='upgrade')renderUpgrade();
+ if(tab==='assistant'){
+ box.innerHTML='<section class="panel">'+title('Lokale gamingassistent','Ollama gebruikt opgeslagen feed en prijsmetingen. Geen live webbrowser of winkelaccount.')+'<form id="ai-form"><label class="field">Jouw vraag<input id="ai-question" name="question" maxlength="2000" required placeholder="Welke Steam-deals zijn interessant?" value="'+enc(aiPrompt)+'"></label><button class="primary" '+(aiBusy?'disabled':'')+' type="submit">'+(aiBusy?'Ollama denkt…':'Vraag Ollama')+'</button></form><p class="line" style="white-space:pre-wrap">'+enc(aiAnswer)+'</p></section>';
+ }
+ if(tab==='sources'){
+ const h=systemStatus, p=h?.priceStatus;
+ box.innerHTML='<div class="grid"><section class="panel">'+title('Bronnen en status','Je VPS bewaart metingen en voert de geplande controles uit.')+'<p>Ollama-model: '+enc(h?.model||'Onbekend')+'</p><p>Planning: '+(h?.scheduler?'Actief':'Onbekend / uit')+' · 10:00, 12:00, 20:00, 22:00.</p><p>'+enc(p?'Laatste dagcontrole '+p.date+' · '+p.hardware.count+' geverifieerde aanbiedingen':'Nog geen dagcontrole')+'</p><p class="muted">'+enc(p?.steam?.error||'')+'</p><ul>'+(([...(p?.hardware?.failures||[]),...(p?.wishlists||[]).filter(s=>!s.ok).map(s=>'Lijst '+s.list+': '+s.error)]).map(x=>'<li>'+enc(x)+'</li>').join(''))+'</ul><button class="secondary" data-action="brief-refresh" '+(systemBusy?'disabled':'')+'>Nieuwe briefing</button> <button class="secondary" data-action="price-refresh" '+(systemBusy?'disabled':'')+'>Prijsbronnen verversen</button><p class="form-status">'+enc(taskStatus)+'</p></section><section class="panel">'+title('Handmatige bron toevoegen','Voeg een geverifieerd hotel, ticket, release of andere bron toe.')+'<form id="manual-form"><label class="field">Datum<input type="date" name="date" required></label><label class="field">Tijdvak<select name="slot">'+slots.map(x=>'<option>'+x+'</option>').join('')+'</select></label><label class="field">Categorie<select name="category">'+['Gamescom','Gratis games','Steam','Releases','Hardware','Ramageddon','Overzicht'].map(x=>'<option>'+x+'</option>').join('')+'</select></label><label class="field">Titel<input name="title" maxlength="140" required></label><label class="field">Details<input name="details" maxlength="650" required></label><label class="field">Bronlink (HTTPS)<input name="url" type="url" maxlength="400"></label><button type="submit" class="primary">Opslaan</button></form></section></div>';
+ }
+ if(tab==='updates'){
+  const recent=feed.find(x=>x.slot===slot);
+  box.innerHTML='<div class="grid"><section class="panel">'+title('Jouw updates','Lokale server, vier briefings per dag.')+'<div class="slotrow">'+slots.map(s=>'<button class="pill" data-slot="'+s+'" aria-pressed="'+(s===slot)+'">'+s+'</button>').join('')+'</div><div class="panelhead"><h3>'+slotLabels[slots.indexOf(slot)]+'</h3><span class="status">'+enc(recent?recent.date:'Geen bericht')+'</span></div>'+(recent?entries(recent.items):'<p class="empty">Voor dit tijdvak staat nog geen update in het dashboard.</p>')+'</section><aside class="panel"><div class="eyebrow">Ollama + bronnen</div><h2>Updatefeed</h2><p class="muted" id="feed-state">'+enc(status())+'</p><p class="muted">Tijdvakken: 10:00, 12:00, 20:00 en 22:00.</p><div class="row"><button class="secondary" data-action="load">Feed vernieuwen</button><button class="secondary" data-action="brief-refresh">Nieuwe briefing</button></div></aside></div>';
+ }
+ if(tab==='games'){
+  const cats=gamesFilter==='all'?['Gratis games','Steam','Releases']: [gamesFilter];const rows=feedFor(cats);
+  box.innerHTML='<div class="panel">'+title('Games','Claimdeadlines, kortingen op je Steam-lijst en releases.')+'<div class="row">'+[['all','Alles'],['Gratis games','Gratis om te houden'],['Steam','Steam-kortingen'],['Releases','Releases']].map(([key,l])=>'<button class="pill" data-filter="'+key+'" aria-pressed="'+(gamesFilter===key)+'">'+l+'</button>').join('')+'</div><div class="line">'+(rows.length?entries(rows):'<p class="empty">Nog geen berichten binnen dit filter.</p>')+'</div><div class="row"><a class="secondary" href="https://store.epicgames.com/free-games?lang=nl" target="_blank" rel="noopener noreferrer">Epic gratis games</a><a class="secondary" href="'+source(wishlistUrl)+'" target="_blank" rel="noopener noreferrer">Steam-wensenlijst</a></div><div class="line"><h3>Extra giveaway-kandidaten</h3><p class="muted">Via GamerPower. Niet onafhankelijk bevestigd; controleer de officiële winkel, platform en einddatum. '+enc(discovered.date||'Nog geen meting')+'.</p>'+(discovered.items?.length?discovered.items.map(x=>'<div class="line"><strong>'+enc(x.title)+'</strong><div class="stamp">'+enc(x.platforms)+'</div>'+(source(x.source)?'<a href="'+source(x.source)+'" target="_blank" rel="noopener noreferrer">Bekijk kandidaat</a>':'')+'</div>').join(''):'<p class="empty">Geen kandidaten geladen.</p>')+'<a class="muted-link" href="https://www.gamerpower.com/" target="_blank" rel="noopener noreferrer">Bron: GamerPower</a></div></div>';
+ }
+ if(tab==='hardware'){
+  const form=nameOpen?'<form id="names-form" class="entry"><h3>Lijstnamen aanpassen</h3>'+Object.keys(priceNames).map(k=>'<label class="field">'+enc(priceNames[k])+'<input name="'+k+'" maxlength="52" required value="'+enc(listNames[k])+'"></label>').join('')+'<button class="primary" type="submit">Namen opslaan</button><p class="form-status muted" id="name-status" role="status"></p></form>':'';
+  box.innerHTML='<div class="panel">'+title('Megekko-wensenlijsten','Onderdelen en eerste referentieprijzen; vergelijkers tonen actuele geverifieerde metingen.')+'<div class="row"><label for="hardware-list">Lijst</label><select id="hardware-list"><option value="all">Beide lijsten</option>'+Object.keys(priceNames).map(k=>'<option value="'+k+'">'+enc(listNames[k])+'</option>').join('')+'</select><input id="hardware-query" aria-label="Zoek een onderdeel" type="search" placeholder="Zoek een onderdeel"><button class="secondary" data-action="names" aria-expanded="'+nameOpen+'">Lijstnamen aanpassen</button></div><div class="line" '+(!nameOpen?'hidden':'')+'>'+form+'</div><div id="hardware-results"></div></div>';document.querySelector('#hardware-list').value=list;document.querySelector('#hardware-query').value=q;drawHardware();
+ }
+ if(tab==='steam'){renderSteam();}
+ if(tab==='compare'){
+  const ref=hardware[ids.indexOf(selectedSku)]||['','','',0];
+  const rows=offers.filter(o=>o.sku===selectedSku).sort((a,b)=>compareSort==='total'?((a.shipping===null)-(b.shipping===null)||((a.shipping===null?a.price:a.price+a.shipping)-(b.shipping===null?b.price:b.price+b.shipping))):a.price-b.price);
+  box.innerHTML='<section class="panel">'+title('Prijsvergelijker','Vergelijk exact hetzelfde onderdeel bij meerdere winkels. Kies productprijs of totaalprijs inclusief bekende verzending. Onbekende verzendkosten worden nooit als nul geteld.')+'<div class="row"><label for="compare-sku">Onderdeel</label><select id="compare-sku">'+hardware.map((p,i)=>'<option value="'+ids[i]+'" '+(ids[i]===selectedSku?'selected':'')+'>'+enc(p[2])+'</option>').join('')+'</select><button class="secondary" data-action="refresh-shops">Prijzen vernieuwen</button><label for="compare-sort">Sorteren</label><select id="compare-sort">'+options([['product','Productprijs'],['total','Prijs incl. bekende verzending']],compareSort)+'</select></div><p class="foot">Megekko-referentieprijs: '+(ref[3]?euro.format(ref[3]):'Onbekend')+'. Actuele prijzen kunnen afwijken.</p><div class="offer-grid">'+rows.map(o=>'<article class="entry"><div class="panelhead"><strong>'+enc(o.shop)+'</strong><span class="price">'+euro.format(o.price)+'</span></div><div>'+enc(o.stock)+'</div><p class="muted">'+(o.shipping===null?'Verzendkosten niet bevestigd':'Verzending '+euro.format(o.shipping)+' · totaal '+euro.format(o.shipping+o.price))+'</p><div class="stamp">Gecontroleerd: '+enc(o.date)+'</div>'+(source(o.url)?'<a href="'+source(o.url)+'" target="_blank" rel="noopener noreferrer">Winkel bekijken</a>':'')+'</article>').join('')+'</div>'+(rows.length?'':'<p class="empty">'+(shopState==='laden'?'Prijsmetingen laden…':shopState==='fout'?'Prijsmetingen niet bereikbaar.':'Nog geen winkelprijs geverifieerd voor dit exacte model.')+'</p>')+'<div class="line"><button type="button" class="secondary" data-hardware-alarm="'+enc(selectedSku)+'" '+(!selectedSku?'disabled':'')+'>Prijsalarm instellen</button></div><div class="line" id="real-history"></div></section>';if(selectedSku)drawHistory('hardware',selectedSku);
+ }
+ if(tab==='claims'){
+  box.innerHTML='<div class="grid"><section class="panel">'+title('Claimhistorie','Importeer de CSV uit Free Game Claimer. De import wordt veilig op je VPS opgeslagen en gedeeld tussen apparaten.')+'<div class="row"><input class="claimfile" id="claims-file" type="file" accept=".csv,text/csv" aria-label="Claimhistorie CSV"><input type="search" id="claim-search" aria-label="Zoek een geclaimde game" placeholder="Zoek een geclaimde game"></div><p class="form-status muted" id="import-status" role="status">'+enc(claimStatus)+'</p><div id="claim-results"></div></section><aside class="panel"><div class="eyebrow">Chrome-extensie</div><h2>Free Game Claimer</h2><p class="muted">De extensie werkt in Chrome met je eigen winkelaccounts. Dit dashboard installeert niets en heeft geen toegang tot je winkelaccounts.</p><p class="muted">Open in de extensie <strong>Claimed</strong>, exporteer de CSV en kies het bestand hier. Opnieuw importeren voegt alleen nieuwe regels toe.</p><a class="secondary" href="'+extension+'" target="_blank" rel="noopener noreferrer">Extensie openen</a></aside></div>';
+  document.querySelector('#claim-search').value=claimFilter;drawClaims();
+ }
+ if(tab==='ram'){
+  const rows=feedFor(['Ramageddon','Hardware']);
+  box.innerHTML='<div class="grid"><div class="panel">'+title('Ramageddon','Werkelijke prijsmetingen voor RAM uit je wensenlijst, per verkoper.')+'<div class="row">'+[7,30,90].map(x=>'<button class="pill" data-range="'+x+'" aria-pressed="'+(range===x)+'">'+x+' dagen</button>').join('')+'</div><div id="real-history"></div><p class="foot">Werkelijke metingen; zonder oude meetpunten geen trend.</p></div><aside class="panel">'+title('Jouw RAM','Exact model op je Megekko-lijst.')+(ramSku?'<div class="line"><strong>'+enc(hardware[ids.indexOf(ramSku)]?.[2])+'</strong><div class="price">'+(hardware[ids.indexOf(ramSku)]?.[3]?euro.format(hardware[ids.indexOf(ramSku)][3]):'Onbekend')+'</div><span class="stamp">Referentieprijs uit catalogus</span></div>':'<p class="empty">Geen RAM-onderdeel in catalogus.</p>')+(rows.length?entries(rows):'<p class="empty">Nieuwe RAM-berichten verschijnen hier zodra ze zijn toegevoegd.</p>')+'</aside></div>';if(ramSku)drawHistory('hardware',ramSku);
+
+ }
+ if(tab==='gamescom'){
+  const rows=feedFor(['Gamescom']);
+  box.innerHTML='<div class="grid"><section class="panel">'+title('Gamescom Keulen','Ticketverkoop, beschikbaarheid en wijzigingen.')+(rows.length?entries(rows):'<p class="empty">Nog geen geverifieerde Gamescom-berichten in de feed.</p>')+'<a class="secondary" href="https://www.gamescom.global/en" target="_blank" rel="noopener noreferrer">Officiële Gamescom-site</a></section><aside class="panel">'+title('Hotelprijzen','Vergelijk later dezelfde nachten, bezetting en voorwaarden.')+'<p class="empty">Hotelprijzen worden alleen als gedateerde, handmatig geverifieerde bron toegevoegd. Geen automatische boekingen.</p></aside></div>';
+ }
+}
+const uah=new Intl.NumberFormat('uk-UA',{style:'currency',currency:'UAH'});
+function renderSteam(){
+ const all=steam.items??[];
+ const shown=all.filter(x=>x.name.toLowerCase().includes(steamQ.trim().toLowerCase()));
+ const field=steamCurrency==='UAH'?'uah':'eur';
+ if(steamSort==='deals')shown.sort((a,b)=>(b[field]?.discount??-1)-(a[field]?.discount??-1));
+ if(steamSort==='price')shown.sort((a,b)=>(a[field]?.amount??Infinity)-(b[field]?.amount??Infinity));
+ if(steamSort==='name')shown.sort((a,b)=>a.name.localeCompare(b.name,'nl'));
+ const pages=Math.max(1,Math.ceil(shown.length/25));steamPage=Math.min(steamPage,pages);
+ const rows=shown.slice((steamPage-1)*25,steamPage*25);
+ const sel=all.find(x=>x.id===steamSelected);
+ box.innerHTML='<section class="panel">'+title('Steam-wensenlijst','Officiële Nederlandse en Oekraïense winkelprijzen, geen omgerekende bedragen.')+'<div class="row"><input type="search" id="steam-search" aria-label="Zoek in Steam-lijst" placeholder="Zoek een game" value="'+enc(steamQ)+'"><label for="steam-sort">Sorteren</label><select id="steam-sort">'+[['priority','Wensenlijstvolgorde'],['deals','Grootste korting'],['price','Laagste prijs'],['name','Naam']].map(([k,v])=>'<option value="'+k+'" '+(steamSort===k?'selected':'')+'>'+v+'</option>').join('')+'</select><button class="secondary" data-action="steam-reload">Steam-lijst vernieuwen</button></div><div class="line row">'+['EUR','UAH','Beide'].map(x=>'<button class="pill" data-currency="'+x+'" aria-pressed="'+(steamCurrency===x)+'">'+x+'</button>').join('')+'<span class="stamp">'+(steamState==='fout'?'Steam niet bereikbaar · ':steamState==='laden'?'Laden… · ':'')+all.length+' items'+(steam.date?' · gemeten '+enc(steam.date):'')+'</span></div><div id="steam-selected">'+(sel?'<div class="entry"><h3>'+enc(sel.name)+'</h3><div class="row">'+[7,30,90].map(x=>'<button class="pill" data-history-range="'+x+'" aria-pressed="'+(x===historyRange)+'">'+x+' dagen</button>').join('')+'<a class="muted-link" href="https://steamdb.info/app/'+sel.id+'/" target="_blank" rel="noopener noreferrer">Externe geschiedenis: SteamDB</a></div><div id="real-history"></div></div>':'')+'</div><div id="steam-rows">'+(rows.length?rows.map(x=>'<div class="line product"><div><strong><a href="https://store.steampowered.com/app/'+x.id+'/" target="_blank" rel="noopener noreferrer">'+enc(x.name)+'</a></strong><div class="stamp">'+(x.type===5?'DLC':x.type===6?'Software':x.type===12?'Hardware':'Steam')+'</div></div><div class="case-actions">'+(steamCurrency!=='UAH'?steamLabel(x.eur,'EUR'):'')+(steamCurrency!=='EUR'?steamLabel(x.uah,'UAH'):'')+'<button class="secondary" data-steam-history="'+x.id+'">Historie</button><button class="secondary" data-steam-alarm="'+x.id+'">Alarm</button></div></div>').join(''):'<p class="empty">Geen games om te tonen voor dit filter.</p>')+'</div><div class="line row"><button class="secondary" data-steam-page="-1" '+(steamPage<=1?'disabled':'')+'>Vorige</button><span>Pagina '+steamPage+' van '+pages+'</span><button class="secondary" data-steam-page="1" '+(steamPage>=pages?'disabled':'')+'>Volgende</button></div></section>';
+ if(sel)drawHistory('steam',sel.id);
+}
+function steamLabel(v,c){return '<span class="price">'+(v?(c==='EUR'?euro:uah).format(v.amount)+(v.discount?' · −'+v.discount+'%':''):'Geen '+c+'-prijs')+'</span>'}
+async function loadSteam(force=false){
+ steamState='laden';if(tab==='steam')render();
+ try{
+  if(force){const reload=await fetch('/api/steam/refresh',{method:'POST'});if(!reload.ok)throw Error()}
+  const r=await fetch('/api/steam',{cache:'no-store'});if(!r.ok)throw Error();steam=await r.json();steamState='klaar';
+ }catch{steamState='fout'}
+ if(tab==='steam'||tab==='alerts')render();
+}
+function priceSeries(points,currency){
+ const fmt=currency==='UAH'?uah:euro;
+ if(!points.length)return '<p class="empty">Nog geen geverifieerde meting in deze periode.</p>';
+ if(points.length===1)return '<p class="line"><strong>'+fmt.format(points[0].value)+'</strong> <span class="muted">op '+enc(points[0].date)+' · één meting</span></p>';
+ const p=points.map(x=>[Date.parse(x.date),x.value]), lo=Math.min(...p.map(x=>x[1])), hi=Math.max(...p.map(x=>x[1])),t0=p[0][0],t1=p.at(-1)[0];
+ const pts=p.map(([d,v])=>[20+(d-t0)*338/Math.max(1,t1-t0),112-(hi>lo?(v-lo)*90/(hi-lo):45)]);
+ return '<div class="tag">'+fmt.format(lo)+'–'+fmt.format(hi)+' · '+points.length+' metingen</div><svg class="chart" viewBox="0 0 380 130" role="img" aria-label="Werkelijk gemeten '+currency+' prijzen"><path d="M20 24H358 M20 55H358 M20 86H358 M20 112H358" stroke="#39425a" fill="none" stroke-dasharray="4 5"/><polyline points="'+pts.map(x=>x.join(',')).join(' ')+'" fill="none" stroke="#b4ed77" stroke-width="3"/>'+pts.map(([x,y])=>'<circle cx="'+x+'" cy="'+y+'" r="3" fill="#b4ed77"/>').join('')+'</svg><div class="chart-labels"><span>'+enc(points[0].date)+'</span><span>'+enc(points.at(-1).date)+'</span></div>';
+}
+async function drawHistory(kind,id){
+ const el=document.querySelector('#real-history');if(!el)return;const epoch=++historyEpoch;
+ el.innerHTML='<h3>Prijshistorie</h3><p class="muted">Metingen laden…</p>';
+ try{
+  const days=kind==='steam'?historyRange:tab==='ram'?range:90;
+  const r=await fetch('/api/history/'+kind+'?id='+encodeURIComponent(id)+'&days='+days,{cache:'no-store'});if(!r.ok)throw Error();
+  const data=(await r.json()).history;if(epoch!==historyEpoch||!el.isConnected)return;
+  const record=await smartApi('lowest?kind='+encodeURIComponent(kind)+'&id='+encodeURIComponent(id)).catch(()=>({lowest:{}}));
+  if(epoch!==historyEpoch||!el.isConnected)return;
+  const selectedCurrencies=kind==='hardware'?['EUR']:steamCurrency==='Beide'?['EUR','UAH']:[steamCurrency];
+  const low='<div class="entry"><h3>Historisch laagste gemeten prijs</h3>'+selectedCurrencies.map(c=>{const v=record.lowest[c];return v?'<div class="product"><span>'+c+' · '+enc(v.date)+(v.shop?' · '+enc(v.shop):'')+'</span><strong class="price">'+(c==='UAH'?uah:euro).format(v.price)+'</strong></div>':'<p class="muted">Geen '+c+'-meting.</p>'}).join('')+'<p class="foot">Alle bewaarde dashboardmetingen; geen universeel all-time record. Excl. verzending.</p></div>';
+  if(kind==='steam'){const currencies=steamCurrency==='Beide'?['EUR','UAH']:[steamCurrency];
+   el.innerHTML=low+'<h3>Gecontroleerde prijshistorie</h3>'+currencies.map(c=>'<div class="line"><strong>'+c+'</strong>'+priceSeries(data.filter(x=>x[c.toLowerCase()]!==null).map(x=>({date:x.date,value:x[c.toLowerCase()]})),c)+'</div>').join('');return}
+  const shops=[...new Set(data.flatMap(x=>x.offers.map(o=>o.shop)))].sort();
+  const active=shops.includes(priceShop)?priceShop:shops[0];
+  const points=data.flatMap(x=>x.offers.filter(o=>o.shop===active).map(o=>({date:x.date,value:o.price})));
+  el.innerHTML=low+'<h3>Gecontroleerde prijshistorie</h3>'+(shops.length?'<div class="row"><label for="price-history-shop">Winkel</label><select id="price-history-shop">'+shops.map(x=>'<option '+(x===active?'selected':'')+'>'+enc(x)+'</option>').join('')+'</select></div>':'')+priceSeries(points,'EUR');
+ }catch{if(el.isConnected&&epoch===historyEpoch)el.innerHTML='<h3>Prijshistorie</h3><p class="empty">Metingen niet bereikbaar.</p>'}
+}
+function drawHardware(){
+ const rows=hardware.map((row,i)=>[...row,ids[i]]).filter(x=>(list==='all'||x[0]===list)&&x.slice(1,3).join(' ').toLowerCase().includes(q.trim().toLowerCase()));
+ document.querySelector('#hardware-results').innerHTML=rows.length?rows.map(x=>'<div class="line product"><div><span class="tag">'+enc(x[1])+'</span><br><strong>'+enc(x[2])+'</strong><div class="stamp">'+enc(listNames[x[0]])+'</div></div><div class="case-actions"><span class="price">'+euro.format(x[3])+'</span><button class="secondary" data-compare="'+x[4]+'">Vergelijk</button></div></div>').join(''):'<p class="empty">Geen passende onderdelen.</p>';
+}
+const localClaims=claims.slice();
+const mergeClaims=(a,b)=>[...new Map([...a,...b].map(x=>[JSON.stringify([x.date,x.platform,x.title,x.url]),x])).values()].sort((a,b)=>b.date.localeCompare(a.date));
+async function importClaims(list){
+ let added=0;
+ for(let i=0;i<list.length;i+=40){const d=await smartApi('claims',{claims:list.slice(i,i+40)});added+=d.added}
+ return added;
+}
+let claimsLoading=false;
+async function loadClaims(){
+ if(claimsLoading)return;claimsLoading=true;
+ try{
+  // Keep the original browser data and only send claims missing from the server.
+  const key=x=>JSON.stringify([x.date,x.platform,x.title,x.url]);
+  let remote=(await smartApi('claims')).claims;claims=mergeClaims(localClaims,remote);const known=new Set(remote.map(key));
+  const missing=localClaims.filter(c=>!known.has(key(c)));
+  if(missing.length){await importClaims(missing);remote=(await smartApi('claims')).claims}
+  claims=mergeClaims(localClaims,remote);if(tab==='claims')render();
+ }catch(e){claimStatus='Serverclaimhistorie niet volledig gesynchroniseerd: '+e.message;if(tab==='claims')render()}finally{claimsLoading=false}
+}
+function drawClaims(){
+ const rows=claims.filter(x=>[x.title,x.platform,x.store].join(' ').toLowerCase().includes(claimFilter.trim().toLowerCase())).slice(0,250);
+ document.querySelector('#claim-results').innerHTML=rows.length?'<p class="stamp">'+rows.length+' getoond · '+claims.length+' geïmporteerd</p>'+rows.map(x=>'<article class="line"><div class="tag">'+enc(x.platform)+' · '+enc(x.date)+'</div><strong>'+enc(x.title)+'</strong>'+(x.store?'<div class="stamp">'+enc(x.store)+'</div>':'')+(source(x.url)?'<a class="muted-link" href="'+source(x.url)+'" target="_blank" rel="noopener noreferrer"> Game openen</a>':'')+'</article>').join(''):'<p class="empty">Geen geclaimde games'+(claimFilter?' voor deze zoekterm':' geïmporteerd')+'.</p>';
+}
+function parseClaims(text){
+ text=text.replace(/^﻿/,'');const rows=[];let row=[],cell='',quoted=false;
+ for(let i=0;i<text.length;i++){const c=text[i];
+  if(quoted){if(c==='"'&&text[i+1]==='"'){cell+='"';i++}else if(c==='"')quoted=false;else cell+=c;continue}
+  if(c==='"'&&!cell){quoted=true;continue}
+  if(c===','){row.push(cell);cell='';continue}
+  if(c==='\n'||c==='\r'){if(c==='\r'&&text[i+1]==='\n')i++;row.push(cell);rows.push(row);row=[];cell='';continue}
+  cell+=c;
+ }
+ if(quoted)throw Error('Ongeldige CSV: aanhalingstekens zijn niet afgesloten.');
+ if(cell||row.length){row.push(cell);rows.push(row)}
+ if(rows.shift()?.map(x=>x.trim().toLowerCase()).join(',')!=='date,platform,store,title,link')throw Error('Kies claimed-games.csv uit het tabblad Claimed van de extensie.');
+ const out=rows.filter(x=>x.length===5&&/^\d{4}-\d{2}-\d{2}$/.test(x[0])&&x[1]&&x[3]).map(([date,platform,store,title,url])=>({date,platform:platform.slice(0,45),store:store.slice(0,60),title:title.slice(0,220),url:source(url)?url.slice(0,450):''}));
+ if(!out.length&&rows.some(r=>r.join('').trim()))throw Error('Geen bruikbare regels gevonden.');
+ return out;
+}
+async function loadOffers(){
+ shopState='laden';if(tab==='compare')render();
+ try{const r=await fetch('/api/prices',{cache:'no-store'});if(!r.ok)throw Error();const v=await r.json();offers=Array.isArray(v.offers)?v.offers:[];shopState='klaar'}catch{shopState='fout'}
+ if(tab==='compare')render();
+}
+async function loadNames(){
+ try{const r=await fetch('/api/list-names',{cache:'no-store'});if(r.ok){Object.assign(listNames,(await r.json()).names);if(tab==='hardware'&&!nameOpen)render()}}catch{}
+}
+document.addEventListener('click',e=>{
+ const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+ if(d.upgradeEdit){editUpgrade(d.upgradeGroup,d.upgradeEdit);return}
+ if(d.upgradeRemove){removeUpgrade(d.upgradeGroup,d.upgradeRemove);return}
+ if(d.upgradeCancel!==undefined){upgradeEdit=null;render();return}
+ if(d.upgradeReload!==undefined){loadUpgrade();return}
+ if(d.steamAlarm){beginAlert('steam',d.steamAlarm);return}
+ if(d.hardwareAlarm){beginAlert('hardware',d.hardwareAlarm);return}
+ if('smartCancel' in d){editAlertId=null;alertTarget='';render();return}
+ if(d.editAlert){const a=smartAlerts.find(x=>x.id===d.editAlert);if(a){editAlertId=a.id;alertKind=a.kind;alertProduct=a.productId;alertCurrency=a.currency;alertTarget=String(a.target);render()}return}
+ if(d.toggleAlert||d.deleteAlert||d.readNotice||'readAll' in d){smartAction(d);return}
+ if(d.action==='load'){hydrate();loadSmart();return} if(d.action==='brief-refresh'){manualTask('/api/brief/refresh');return} if(d.action==='price-refresh'){manualTask('/api/hardware/refresh');return}
+ if(d.action==='refresh-shops'){manualTask('/api/hardware/refresh');return}
+ if(d.action==='steam-reload'){loadSteam(true);return}
+ if(d.currency){steamCurrency=d.currency;steamPage=1;render();return}
+ if(d.steamPage){steamPage+=Number(d.steamPage);render();return}
+ if(d.steamHistory){steamSelected=Number(d.steamHistory);render();document.querySelector('#steam-selected')?.scrollIntoView({block:'nearest'});return}
+ if(d.historyRange){historyRange=Number(d.historyRange);render();return}
+ if(d.action==='names'){nameOpen=!nameOpen;render();return}
+ if(d.compare){selectedSku=d.compare;tab='compare';render();document.querySelector('#compare-sku')?.focus();return}
+ if(d.tab){tab=d.tab;if(tab==='upgrade')loadUpgrade();if(['alerts','notifications'].includes(tab))loadSmart();if(tab==='claims')loadClaims();if(tab==='sources')loadHealth();if(tab==='games')loadDiscover()}else if(d.slot)slot=d.slot;else if(d.filter)gamesFilter=d.filter;else if(d.range)range=Number(d.range);else return;
+ render();const key=['tab','slot','filter','range'].find(k=>d[k]);document.querySelector('[data-'+key+'="'+CSS.escape(d[key])+'"]')?.focus();
+});
+document.addEventListener('input',e=>{if(e.target.id==='alert-target')alertTarget=e.target.value;if(e.target.id==='hardware-query'){q=e.target.value;drawHardware()}if(e.target.id==='hardware-list'){list=e.target.value;drawHardware()}if(e.target.id==='claim-search'){claimFilter=e.target.value;drawClaims()}if(e.target.id==='steam-search'){const pos=e.target.selectionStart;steamQ=e.target.value;steamPage=1;render();const i=document.querySelector('#steam-search');i?.focus();i?.setSelectionRange(pos,pos)}});
+document.addEventListener('change',async e=>{
+ if(e.target.id==='compare-sort'){compareSort=e.target.value;render();return}
+ if(e.target.id==='upgrade-sku'){const i=ids.indexOf(e.target.value);if(i>=0){document.querySelector('#upgrade-name').value=hardware[i][2];for(const input of document.querySelectorAll('#upgrade-form input[name^=spec-]'))input.value=''}return}
+ if(e.target.id==='alert-kind'){alertKind=e.target.value;alertProduct='';alertCurrency='EUR';render();return}
+ if(e.target.id==='alert-product'){alertProduct=e.target.value;return}
+ if(e.target.id==='alert-currency'){alertCurrency=e.target.value;return}
+ if(e.target.id==='steam-sort'){steamSort=e.target.value;steamPage=1;render();document.querySelector('#steam-sort')?.focus();return}
+ if(e.target.id==='price-history-shop'){priceShop=e.target.value;drawHistory('hardware',tab==='ram'?ramSku:selectedSku);return}
+ if(e.target.id==='compare-sku'){selectedSku=e.target.value;render();document.querySelector('#compare-sku')?.focus();return}
+ if(e.target.id!=='claims-file')return;
+ const f=e.target.files?.[0];if(!f)return;
+ try{
+  if(f.size>1500000)throw Error('Bestand te groot (maximaal 1,5 MB).');
+  const incoming=parseClaims(await f.text());
+  const added=await importClaims(incoming);
+  claims=mergeClaims(localClaims,(await smartApi('claims')).claims);
+  claimStatus=added+' nieuwe games toegevoegd. '+claims.length+' opgeslagen / beschikbaar.';
+ }catch(err){claimStatus=String(err.message||'Importeren is niet gelukt.')}
+ if(tab==='claims')render();
+});
+async function smartAction(d){
+ if(smartBusy)return;smartBusy=true;smartError='';
+ try{
+  if(d.toggleAlert){const a=smartAlerts.find(x=>x.id===d.toggleAlert);await smartApi('alerts',{...a,enabled:!a.enabled})}
+  if(d.deleteAlert){if(!confirm('Dit prijsalarm verwijderen?'))return;await smartApi('alerts/delete',{id:d.deleteAlert});if(editAlertId===d.deleteAlert){editAlertId=null;alertTarget=''}}
+  if(d.readNotice||'readAll' in d)await smartApi('notifications/read',d.readNotice?{id:d.readNotice}:{all:true});
+  await loadSmart();
+ }catch(e){smartError=e.message}finally{smartBusy=false;render()}
+}
+document.addEventListener('submit',async e=>{
+ if(e.target.id==='upgrade-form'||e.target.id==='upgrade-budget'){e.preventDefault();await saveUpgradeForm(e.target);return}
+ if(e.target.id==='alert-form'||e.target.id==='smart-settings'){
+  e.preventDefault();if(smartBusy)return;smartBusy=true;smartError='';
+  try{
+   if(e.target.id==='alert-form'){
+    const existing=smartAlerts.find(a=>a.id===editAlertId);
+    await smartApi('alerts',{...(editAlertId?{id:editAlertId}:{}),kind:alertKind,productId:alertProduct,currency:alertCurrency,target:Number(alertTarget),enabled:existing?.enabled??true});editAlertId=null;alertTarget='';smartError='Prijsalarm opgeslagen.';await loadSmart();
+   }else{const fd=new FormData(e.target);smartSettings=await smartApi('settings',{currency:fd.get('currency'),startTab:fd.get('startTab'),alertsEnabled:fd.has('alertsEnabled')});steamCurrency=smartSettings.currency;smartError='Instellingen opgeslagen.';await loadSmart()}
+  }catch(err){smartError=err.message}finally{smartBusy=false;render()}return;
+ }
+ if(e.target.id==='ai-form'){e.preventDefault();if(aiBusy)return;aiPrompt=new FormData(e.target).get('question');aiBusy=true;aiAnswer='';render();try{const r=await fetch('/api/assistant',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({question:aiPrompt})});const d=await r.json();if(!r.ok)throw Error(d.error);aiAnswer=d.answer}catch(err){aiAnswer=err.message}finally{aiBusy=false;render()}return}
+ if(e.target.id==='manual-form'){e.preventDefault();const p=Object.fromEntries(new FormData(e.target));try{const r=await fetch('/api/manual-update',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({date:p.date,slot:p.slot,items:[{category:p.category,title:p.title,details:p.details,url:p.url}]})});if(!r.ok)throw Error('Niet opgeslagen');taskStatus='Bron toegevoegd';await hydrate()}catch(x){taskStatus=x.message;render()}return}
+ if(e.target.id!=='names-form')return;e.preventDefault();
+ const status=document.querySelector('#name-status'), button=e.target.querySelector('button');button.disabled=true;status.textContent='Opslaan…';
+ try{
+  const r=await fetch('/api/list-names',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(Object.fromEntries(new FormData(e.target)))});
+  const result=await r.json();if(!r.ok)throw Error(result.error||'Opslaan is niet gelukt.');
+  listNames=result.names;
+  for(const option of document.querySelector('#hardware-list').options)if(listNames[option.value])option.textContent=listNames[option.value];
+  drawHardware();status.textContent='Namen opgeslagen.';
+ }catch(err){status.textContent=String(err.message||'Opslaan is niet gelukt.')}
+ finally{button.disabled=false}
+});
+async function hydrate(){loadState='laden';render();try{const r=await fetch('/api/updates',{cache:'no-store'});if(!r.ok)throw Error();const v=await r.json();feed=Array.isArray(v.updates)?v.updates:[];loadState='klaar'}catch{loadState='fout'}render()}
+async function boot(){
+ try{smartSettings=await smartApi('settings');steamCurrency=smartSettings.currency;tab=smartSettings.startTab}catch{}
+ hydrate();loadNames();loadOffers();loadSteam();loadCatalog();loadHealth();loadDiscover();loadSmart();loadClaims();if(tab==='upgrade')loadUpgrade();
+}
+boot();
+setInterval(async()=>{try{const n=await smartApi('notifications');unread=n.unread;notices=n.notifications;noticeTotal=n.total;badgeUpdate();if(tab==='notifications')render()}catch{}},60000);
+</script></body></html>

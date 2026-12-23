@@ -1,2 +1,133 @@
-# Petrov-Gaming-Dashboard
-Personal Gaming Assistant
+# Petrov Gaming Dashboard — VPS Edition v1.2.0 — PC Upgrade Center
+
+Een zelfstandige Nederlandse, privé-webapp met dezelfde dashboardindeling als het bestaande ChatGPT-dashboard. De server gebruikt Node.js 22.13+ (22.24 aanbevolen), SQLite en een eventueel bestaande lokale Ollama-server. Geen OpenAI-API-key, npm-package-download of cloudhosting nodig voor de app. Internet is wel vereist voor live winkel- en nieuwsgegevens. De bestaande ChatGPT-site en vier berichten blijven onveranderd; deze VPS draait onafhankelijk.
+
+## Inhoud
+- Steam-wishlist via de publieke Steam catalogus in EUR (NL) en UAH (UA), met dagelijkse metingen en 7/30/90-daagse historie; geen regioverandering.
+- Twee hardwarelijsten, exacte MPN-vergelijking via de gespecificeerde webshops, lokaal instelbare namen en echte winkelprijzen. Prijzen worden alleen geregistreerd als de pagina één overeenkomstig gestructureerd product met EUR-prijs teruggeeft. Geen onbekende verzendkosten als nul. Een niet bereikbare bron laat de vorige meting intact.
+- Actieve Epic giveaway via publieke promotiefeed. Steam/GOG-winkelcontrole is voorlopig indicatief: geen volledige tijdelijke gratis games automatisch afleiden uit algemene winkelpagina's. Handmatige geverifieerde bron en deal kunnen via Bronnen & status worden toegevoegd.
+- Optionele privébestanden met eerder opgeslagen prijsmetingen, Steam-snapshots en briefings worden bij een nieuwe database eenmalig ingevoerd. De openbare repository bevat geen persoonlijke snapshots. Een bestaande database wordt nooit opnieuw geseed.
+- Ollama chat en korte samenvattingen, met de opgeslagen brondata als context, los van prijs- en deadlinegegevens. Een taalmodel kan zich vergissen, dus originele links blijven zichtbaar; AI heeft geen toegang tot winkelaccounts, shell of aankopen. Als AI offline is, verschijnen de verzamelde feiten nog steeds.
+- Elke dag 10:00, 12:00, 20:00 en 22:00 Europe/Amsterdam. Bij een herstart wordt alleen het meest recente gemiste tijdvak ingehaald; eerder opgeslagen tijdvakken worden niet gedupliceerd. Dagelijkse prijsmeting gebeurt vanaf het eerste tijdvak. Handmatige verversing mogelijk.
+- Gamescom: de officiële voucherpagina wordt gecontroleerd. De beschikbaarheid per ticketoptie, losse tickets en live datum-specifieke hotelprijzen zijn niet betrouwbaar via een eenvoudige websiteparser; voeg die handmatig toe met datum, prijs, voorwaarden en bron. Geen verzonnen voorraad.
+- Ramageddon: prijsmetingen voor het RAM-onderdeel uit de catalogus plus nieuwsfeeds; aanvullende consumer-DDR5 benchmarks kunnen via catalog.json worden toegevoegd.
+- Claim CSV van Free Game Claimer wordt op de privé-VPS opgeslagen en tussen apparaten gedeeld. Bestaande browserclaims uit v1.0.0 worden bij openen van dezelfde origin samengevoegd zonder de originele lokale kopie te verwijderen. Geen automatische claims.
+
+## Nieuw in v1.2.0 — PC Upgrade Center
+
+- Registreer je huidige pc en je geplande onderdelen per categorie (CPU, moederbord, RAM, GPU, voeding, behuizing, koeling, opslag, ventilatoren). Koppel een onderdeel aan een winkels-SKU uit je bestaande wensenlijst of voeg het handmatig toe. Een gepland onderdeel vervangt dezelfde categorie van de huidige pc in de compatibiliteitsanalyse. Er is één configuratieregel per categorie; meerdere identieke exemplaren kunnen als aantal worden opgenomen.
+- Compatibility checks: CPU-socket, RAM-type, aantal DIMM-slots, capaciteit, moederbord- en PSU-formaat, GPU-lengte, aanbevolen GPU-voeding, koeler-socket, luchthoogte of radiatorformaat. Vul de gecontroleerde fabrikantenspecificaties zelf in. Onbekend blijft onbekend; dit is geen volledige garantie voor BIOS, QVL, vermogensspieken, kabels of fysieke combinaties.
+- Stel een budget in EUR in. Alleen geplande upgrades tellen mee. Beschikbare actuele aanbiedingen hebben voorrang; bekende geleverde prijzen worden gesorteerd vóór prijzen met onbekende verzending. Bij ontbreken van een aanbieding kan een reserveprijs worden gebruikt. Oude metingen zijn gedateerd, en bij meerdere stuks worden geen verzendkosten verzonnen. Het totaal en resterende budget zijn schattingen.
+- Bestaande prijsvergelijker: sorteer ook op productprijs inclusief bekende verzending. Onbekende verzendkosten worden nooit als nul berekend.
+- De configuratie staat in een nieuwe `upgrade/build.json` SQLite-sleutel; alle oudere sleutels blijven intact. Geen nieuwe npm-packages of database-migratie nodig.
+
+## Nieuw in v1.1.0 — Smart Gaming
+
+- **Prijsalarmen:** kies een Steam-game (EUR of UAH) of hardwareonderdeel (EUR), stel een doelprijs in, wijzig, pauzeer of verwijder het alarm. Ook direct vanuit Steam en de vergelijker. Het alarm werkt op daadwerkelijke metingen van vandaag, bij hardware alleen op voorraad/bestelbaar, zonder verzending. Geen alarm bij ontbrekende, oude of onbekende metingen. Een nieuwe melding volgt bij de eerste doelprijs of wanneer de prijs na een hogere meting opnieuw het doel bereikt. Een dag met ontbrekende meting heractiveert het alarm niet. De bestaande dagelijkse prijscontrole blijft gelden; handmatige hardwaremetingen en imports worden ook gecontroleerd.
+- **Historisch laagste gemeten prijs:** per Steam-valuta en hardwareonderdeel, over alle beschikbare lokale dagbestanden plus de geïmporteerde geschiedenis. Niet hetzelfde als de wereldwijde laagste prijs ooit; eerder niet opgeslagen metingen zijn niet beschikbaar. De 7/30/90-daagse grafieken blijven bestaan.
+- **Meldingencentrum:** nieuwe prijsalarmen, ongelezen teller, directe bronlink en markeren als gelezen (per melding of alles). Alleen dashboardmeldingen; geen e-mail, push of automatische aankopen. De teller wordt elke minuut bijgewerkt als het dashboard openstaat.
+- **Server-side claimhistorie:** CSV-import via dezelfde bestaande pagina, samengevoegd zonder duplicaten. Bestaande claims uit de browser op dezelfde domeinnaam/origin worden automatisch geïmporteerd zodra die browser v1.1.0 opent; de oorspronkelijke lokale kopie blijft behouden. Open het dashboard één keer op elk apparaat/browser met oude claims. Bij afwijkende domeinnaam of browser exporteer het CSV-bestand opnieuw. Een import in meerdere batches kan gedeeltelijk slagen; importeer bij een fout hetzelfde bestand nogmaals. Maximaal 50.000 unieke claims; geen stille verwijdering.
+- **Instellingen:** persoonlijke standaard Steam-valuta, startpagina, alle prijsalarmen in-/uitschakelen, links naar de bestaande lijstnamen en bronnenstatus. Geen wijzigingen in het bestaande schema van .env.
+- Alle nieuwe data staan onder aparte `smart/*`-sleutels in dezelfde SQLite-database. Geen reset, geen destructive migratie, geen extra npm-packages. Bestaande API-routes en vier briefings zijn behouden.
+
+## Upgraden vanaf v1.0.0 of v1.1.0 (bestaande VPS)
+
+Dit is een upgrade, geen nieuwe installatie. Download of clone de nieuwe broncode in een **aparte map**. De openbare GitHub-repository bevat geen persoonlijke `catalog.json`, `seed.json`, `seed-steam.json`, `private-defaults.json`, `.env` of database. De privé-ZIP bevat de oorspronkelijke privéseedbestanden voor een eventuele eerste installatie. Op een bestaande VPS is de database leidend.
+
+```bash
+# Haal de openbare broncode naar een aparte map op (of pak de ZIP daar uit).
+git clone https://github.com/Bendemen-Studios/Petrov-Gaming-Dashboard.git /tmp/petrov-v120
+SRC=/tmp/petrov-v120
+# Voor de ZIP: SRC=/tmp/petrov-v120/petrov-gaming-vps
+
+# Kies één procesbeheerder:
+pm2 stop petrov-gaming
+# OF: sudo systemctl stop petrov-gaming
+
+cd /opt/petrov-gaming  # vervang door jouw werkelijke pad
+umask 077
+tar -czf "$HOME/petrov-gaming-backup-$(date +%Y%m%d-%H%M%S).tar.gz" .
+
+# Installeer alleen programmabestanden; bewaar .env, data en eigen catalogus.
+cp "$SRC"/{server.mjs,logic.mjs,smart.mjs,upgrade.mjs,collectors.mjs,storage.mjs,dashboard.html,package.json,README.md,.gitignore} .
+cp "$SRC"/test/*.test.mjs test/
+npm test
+# Ga alleen verder als alle tests slagen.
+
+pm2 restart petrov-gaming
+pm2 logs petrov-gaming --lines 50
+# OF: sudo systemctl start petrov-gaming
+```
+
+**Behoud** de bestaande `.env`, `data/`, eigen `catalog.json`, eventuele privéseedbestanden, proxyconfiguratie en bestandsrechten. Controleer dat `STEAM_ID` in je bestaande .env staat; de openbare code bevat geen persoonlijke SteamID als standaard. Als DATABASE_PATH buiten de installatiemap staat, maak met de service gestopt óók daarvan een back-up inclusief eventuele WAL/SHM-bestanden. Controleer alle bestaande pagina's en de nieuwe PC Upgrade-pagina. Voor rollback stop de service, herstel alleen de oude programmabestanden en start weer; laat de database ongemoeid als je nieuwe data wilt behouden.
+
+## 1. Installeren op Ubuntu 24.04
+
+Kies een vrije hostnaam en poort; 2088 is standaard. Installeer Node.js 22.13 of nieuwer met je normale Node-installatiemethode en controleer met `node -v`. Pak deze ZIP uit naar een eigen directory, bijvoorbeeld `/opt/petrov-gaming`, en ga naar die directory. Gebruik bij voorkeur een aparte niet-root gebruiker met schrijfrechten op data/.
+
+```bash
+cd /opt/petrov-gaming
+cp .env.example .env
+chmod 600 .env
+openssl rand -hex 24
+nano .env
+```
+Zet de gegenereerde waarde als ADMIN_PASSWORD, gebruik ADMIN_USER naar keuze, en stel `PUBLIC_ORIGIN=https://gaming.jouwdomein.nl` in zodra HTTPS draait (geen slash achter de domeinnaam). Voor lokale tests kun je de standaard localhost-origin behouden. Start via:
+```bash
+npm test
+npm start
+```
+Node bindt uitsluitend aan 127.0.0.1. Open poort 2088 **niet** publiek. De browser toont een HTTP Basic-login; gebruik die uitsluitend achter HTTPS. Het wachtwoord staat lokaal in je .env en niet in de ZIP als werkend geheim.
+
+## 2. Ollama
+
+Gebruik je bestaande Ollama-installatie of volg https://docs.ollama.com/quickstart. Op dezelfde VPS:
+```bash
+ollama pull qwen2.5:7b
+ollama list
+curl http://127.0.0.1:11434/api/tags
+```
+Kies desgewenst een kleiner beschikbaar lokaal model (bijvoorbeeld qwen2.5:3b) als je VPS weinig RAM heeft. Vul het exacte model uit `ollama list` in bij OLLAMA_MODEL. Gebruik geen :cloud-model. Als Ollama op een andere machine draait, zet OLLAMA_URL op het interne VPN- of LAN-adres en beveilig de verbinding; exposeer Ollama-poort 11434 nooit rechtstreeks op internet. Het dashboard werkt ook zonder Ollama, maar de AI-chat en AI-samenvatting zijn dan niet beschikbaar.
+
+## 3. Achtergrondproces (kies één)
+
+Met bestaande PM2-installatie:
+```bash
+cd /opt/petrov-gaming
+pm2 start ecosystem.config.cjs
+pm2 save
+pm2 startup
+# Voer het door PM2 getoonde startup-commando uit.
+pm2 logs petrov-gaming --lines 50
+```
+Of systemd: maak een aparte petrov-gaming-gebruiker, geef die read toegang tot /opt/petrov-gaming en eigenaarrechten op data/, controleer Node-pad in deploy/petrov-gaming.service, kopieer het unit-bestand naar /etc/systemd/system en schakel het in. Gebruik geen PM2-cluster of tweede schedulerproces.
+
+## 4. Nginx en HTTPS
+
+Maak eerst DNS A/AAAA aan voor je gekozen domein. Controleer bestaande reverse proxies en serverblokken. Neem `deploy/nginx.conf` over, vervang de domeinnaam en gebruik de gekozen backendpoort. Controleer eerst:
+```bash
+sudo nginx -t
+sudo systemctl reload nginx
+sudo certbot --nginx -d gaming.jouwdomein.nl
+```
+Zet PUBLIC_ORIGIN in .env op de definitieve HTTPS URL en herstart PM2. Gebruik de HTTP-versie niet voor het wachtwoord. De browser wordt door Basic auth beschermd en schrijfacties vereisen dezelfde origin. De SQLite database staat achter de backend, buiten de webroot. Zet eventueel IP-limiet of VPN op de proxy. Houd Nginx op de server zelf als TLS-terminator.
+
+## 5. Wensenlijsten en bronnen
+
+Vul je eigen 17-cijferige SteamID in bij STEAM_ID in .env (in de privé-ZIP is een persoonlijke standaard beschikbaar). Zet eventueel de twee door jou gedeelde Megekko-links in .env (MEGEKKO_LIST_45024 en MEGEKKO_LIST_53757); de app probeert ze dagelijks te synchroniseren. Een geblokkeerde, lege of onvolledig leesbare lijst vervangt nooit de bestaande lijst. Voor nieuwe producten worden unieke fabrikantcode en productlink gecontroleerd; voeg alternatieve webshops met exacte productlink toe in catalog.json; zet PREFER_FILE_CATALOG=1 voor één herstart en daarna terug op 0. De openbare repository bevat een lege catalog.example.json; kopieer deze als catalog.json en voeg desgewenst exacte producten toe. In de privé-ZIP is de eerdere persoonlijke catalogus behouden. Een voorbeeld van een productobject: {"sku":"123456","mpn":"EXACT-MPN","list":"45024","name":"Onderdeel","category":"Hardware","reference":null,"sources":[{"shop":"Winkel","url":"https://example.com/product"}]}. Nieuwe modellen kunnen ook via dat bestand worden toegevoegd. Niet alle nieuwe webshops hebben gestructureerde productinformatie; voeg dan alleen na verificatie handmatig een gedateerde aanbieding toe via de API, zie hieronder. Automatische bronnen kunnen wijzigen of blokkeren; geen omzeiling.
+
+Steam-wensenlijst: publieke Steam endpoints IWishlistService/GetWishlist en IStoreBrowseService/GetItems; Epic: openbare promotiefeed; GamerPower API: extra kandidaat-giveaways, als ongeverifieerd gelabeld; nieuws: SCS, Steam en hardware/RAM feeds waar beschikbaar. Gamescom: officiële merch/voucherpagina; hotelprijzen alleen via handmatige geverifieerde bron. Geen scraping achter een login.
+
+## 6. API, import en back-up
+
+De UI heeft lees- en schrijfroutes. Externe schrijfacties vereisen zowel Basic auth als een aparte IMPORT_TOKEN van ten minste 24 tekens. Stel optioneel een random waarde in .env in. Voorbeeld handmatige prijsimport (gebruik echte metingen, nooit voorbeeldprijzen als werkelijke prijs):
+```bash
+curl -u ben -H "X-Petrov-Token: JE_IMPORT_TOKEN" -H 'Content-Type: application/json' \
+  -X POST https://gaming.jouwdomein.nl/api/manual-prices --data @verified-offers.json
+```
+Formaat: {"date":"YYYY-MM-DD","offers":[{"sku":"...","shop":"...","price":123.45,"stock":"Op voorraad","url":"https://..."}]}. Geldige stock: "Op voorraad", "Bestelbaar", "Uitverkocht", "Onbekend". Optionele shipping in EUR. Gebruik de bekende SKU en exacte fabrikantvariant.
+Dezelfde API gebruikt /mcp voor compatibele JSON-RPC tools, maar deze self-hosted endpoint is **niet automatisch gekoppeld aan ChatGPT**. Een toekomstige afzonderlijke, beveiligde koppeling vereist een passende app-/OAuth-integratie. De lokale Ollama-routes hebben geen ChatGPT nodig. Geen transfers naar sites/LLM-clouds.
+Back-up de SQLite-database via `sqlite3 data/dashboard.sqlite ".backup 'dashboard-backup.sqlite'"` (of stop de service en maak een kopie van data plus .env), met beperkte bestandsrechten. Bewaar catalog.json en eventuele privéseedbestanden. Zet deze nooit in een openbare Git-repository, net als de database en .env; .gitignore beschermt deze lokale bestanden.
+
+## Testen
+`npm test` voert unit-tests en een lokale HTTP-integratietest uit met een gesimuleerde Ollama API. Daarnaast worden smart-prijsalarmen, historische minima, claimimport, instellingen en nieuwe API-authenticatie getest. Test de echte Ollama-installatie op jouw VPS zelf met de AI-assistent. Geen toegang tot jouw VPS gebruikt; niets geïnstalleerd of gemigreerd op de server.

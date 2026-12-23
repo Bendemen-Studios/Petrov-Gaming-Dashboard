@@ -1,0 +1,11 @@
+.env
+data/*
+!data/.gitkeep
+
+/private-defaults.json
+/catalog.json
+/seed.json
+/seed-steam.json
+*.sqlite*
+*.tar.gz
+*.zip
