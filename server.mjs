@@ -11,6 +11,8 @@ import {createGamescom} from './gamescom.mjs';
 import {createLibrary} from './library.mjs';
 import {createAI} from './gemini.mjs';
 import {createDeals} from './deals.mjs';
+import {createNotifications} from './notifications.mjs';
+import {createTransport} from './notify/transport.mjs';
 import {createAssistant} from './assistant.mjs';
 import core,{sku,refreshSteam,priceSave,priceRead,read,validate,key,getObject,amsterdamDay} from './logic.mjs';
 import {epicGames,collectPrices,collectRSS,gamescomCheck,fetchText,stamp,syncWishlists,discoverGiveaways} from './collectors.mjs';
@@ -59,6 +61,7 @@ const claimer=createClaimerApi(env.UPDATES);
 const gamescom=createGamescom(env.UPDATES);
 const library=createLibrary(env.UPDATES,{steamId:env.steamId,apiKey:process.env.STEAM_WEB_API_KEY});
 const deals=createDeals(env.UPDATES,()=>config,{apiKey:process.env.ITAD_API_KEY});
+const notifications=createNotifications(env.UPDATES,{transport:createTransport(process.env,{origin:baseOrigin}),scheduler:process.env.DISABLE_SCHEDULER!=='1'});
 const ai=createAI(env.UPDATES,callOllama);
 const assistant=createAssistant(env.UPDATES,()=>config,ai.call,()=>read(env),ai.status);
 env.onPricesChanged=(kind,date)=>{try{smart.evaluate(kind,date)}catch(e){console.error('Prijsalarmcontrole mislukt:',e.message)}};
@@ -107,7 +110,7 @@ async function runBrief(date,slot,force=false){
   const items=[];
   const daily=await priceCycle(date);
   const ep=await Promise.allSettled([epicGames(),collectRSS(),gamescomCheck(),shopStatus(),discoverGiveaways()]);
-  if(ep[0].status==='fulfilled'){items.push(...ep[0].value);if(!ep[0].value.length)items.push(summaryItem('Epic: geen verifieerbare nieuwe actie','In de promotiefeed is geen actieve 100%-korting voor een volledige betaalde basisgame gevonden.','Gratis games','https://store.epicgames.com/nl/free-games'))}
+  if(ep[0].status==='fulfilled'){await env.UPDATES.put('notify/epic',JSON.stringify({checkedAt:new Date().toISOString(),items:ep[0].value.map(({title,url,endsAt})=>({title,url,endsAt}))}));items.push(...ep[0].value);if(!ep[0].value.length)items.push(summaryItem('Epic: geen verifieerbare nieuwe actie','In de promotiefeed is geen actieve 100%-korting voor een volledige betaalde basisgame gevonden.','Gratis games','https://store.epicgames.com/nl/free-games'))}
   else items.push(summaryItem('Epic niet bereikbaar','Promotiefeed niet leesbaar; geen conclusie over actuele gratis games.','Gratis games','https://store.epicgames.com/nl/free-games'));
   const st=await getObject(env,'steam/latest.json',null);
   if(st?.items?.length){
@@ -120,7 +123,7 @@ async function runBrief(date,slot,force=false){
   if(ep[2].status==='fulfilled')items.push(ep[2].value);
   else items.push(summaryItem('Gamescom-check niet voltooid','Officiële voucherpagina niet leesbaar; geen wijziging vastgesteld. Hotelprijzen vereisen een aparte geverifieerde meting.','Gamescom','https://www.gamescom.global/en/info/hotels'));
   if(ep[3].status==='fulfilled')items.push(ep[3].value);
-  if(ep[4].status==='fulfilled')await env.UPDATES.put('discover/latest.json',JSON.stringify({date,items:ep[4].value}));
+  if(ep[4].status==='fulfilled')await env.UPDATES.put('discover/latest.json',JSON.stringify({date,checkedAt:new Date().toISOString(),items:ep[4].value}));
   else console.log('GamerPower tijdelijk niet bereikbaar');
   if(ep[1].status==='fulfilled'){
    const recent=ep[1].value.items;
@@ -139,7 +142,7 @@ async function runBrief(date,slot,force=false){
 }
 function nowNL(){const d=new Date();return{date:amsterdamDay(),time:new Intl.DateTimeFormat('en-GB',{timeZone:'Europe/Amsterdam',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).format(d)}}
 function nextJob(){const {date,time}=nowNL(),slot=slots.filter(s=>s<=time).at(-1);return{date,slot}}
-async function tick(){const {date,slot}=nextJob();if(slot)library.daily(date).catch(()=>console.error('Bibliotheek-sync mislukt'));if(slot)gamescom.monitor(date+'/'+slot).catch(e=>console.error('Gamescom-monitor:',e.message));if(slot&&!running)try{await runBrief(date,slot);deals.daily(date+'/'+slot).catch(()=>console.error('Deal Hunter broncontrole mislukt'));await assistant.daily()}catch(e){console.error('Briefing niet voltooid:',e.message)}}
+async function tick(){notifications.tick().catch(()=>console.error('Notification Center+: controle mislukt'));const {date,slot}=nextJob();if(slot)library.daily(date).catch(()=>console.error('Bibliotheek-sync mislukt'));if(slot)gamescom.monitor(date+'/'+slot).catch(e=>console.error('Gamescom-monitor:',e.message));if(slot&&!running)try{await runBrief(date,slot);deals.daily(date+'/'+slot).catch(()=>console.error('Deal Hunter broncontrole mislukt'));await assistant.daily()}catch(e){console.error('Briefing niet voltooid:',e.message)}}
 const interval=process.env.DISABLE_SCHEDULER==='1'?null:setInterval(tick,20000);
 if(interval){setTimeout(tick,1000).unref()}
 const digest=s=>createHash('sha256').update(s).digest();
@@ -147,6 +150,8 @@ function allow(h){const expected='Basic '+Buffer.from(user+':'+pass).toString('b
 async function body(req){const chunks=[];let n=0;for await(const c of req){n+=c.length;if(n>65536)throw Error('Request te groot');chunks.push(c)}return Buffer.concat(chunks).toString('utf8')}
 async function handle(req){
  const path=new URL(req.url,baseOrigin).pathname;
+ if(path==='/notify-sw.js'&&req.method==='GET')return new Response(fs.readFileSync(resolve(root,'notify-sw.js'),'utf8'),{headers:{'content-type':'application/javascript; charset=utf-8','cache-control':'private, no-store','service-worker-allowed':'/'}});
+ if(path==='/api/notify'||path.startsWith('/api/notify/'))return notifications.route(req);
  if(path==='/api/deals'||path.startsWith('/api/deals/'))return deals.route(req);
  if(path.startsWith('/api/smart/'))return smart.route(req);
  if(path==='/api/upgrade')return upgrade.route(req);

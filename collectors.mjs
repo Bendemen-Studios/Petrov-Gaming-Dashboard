@@ -16,7 +16,7 @@ export async function epicGames(fetcher=fetch,now=Date.now()){
   const slug=x.catalogNs?.mappings?.find(m=>m.pageType==='productHome')?.pageSlug||x.offerMappings?.find(m=>m.pageType==='productHome')?.pageSlug||x.productSlug;
   if(!active||!base||!(t?.originalPrice>0||x.categories?.some(c=>c.path==='freegames/vaulted'))||t?.discountPrice!==0||typeof slug!=='string'||!/^[-a-zA-Z0-9_/]+$/.test(slug))continue;
   const url='https://store.epicgames.com/nl/p/'+slug.replace(/\/home$/,'');
-  items.push(item('Gratis games',x.title,'Epic PC: volledige basisgame, €0 (tijdelijke 100%-korting), tot '+stamp(active.endDate)+' Nederlandse tijd. Controleer €0 bij claimen.',url));
+  items.push({...item('Gratis games',x.title,'Epic PC: volledige basisgame, €0 (tijdelijke 100%-korting), tot '+stamp(active.endDate)+' Nederlandse tijd. Controleer €0 bij claimen.',url),endsAt:typeof active.endDate==='string'&&/(?:Z|[+-]\d{2}:\d{2})$/i.test(active.endDate)?new Date(active.endDate).toISOString():null});
  }
  return items;
 }

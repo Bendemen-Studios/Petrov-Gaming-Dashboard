@@ -83,6 +83,12 @@ test('HTTP server auth, source data, same origin, Ollama request and manual hist
  assert.equal((await fetch(base+'/api/library/game',{method:'POST',headers:{...apiHeaders,origin:'https://untrusted.example'},body:'{}'})).status,403);
  const libSaved=await fetch(base+'/api/library/game',{method:'POST',headers:apiHeaders,body:JSON.stringify({platform:'epic',title:'Manual game',status:'playing',favorite:true,notes:'Test',hours:2})});assert.equal(libSaved.status,200);assert.equal((await libSaved.json()).stats.totalMinutes,120);
  assert.equal((await fetch(base+'/mcp',{method:'POST',headers:apiHeaders,body:'{}'})).status,404);
+ const notifications=await (await fetch(base+'/api/notify',{headers})).json();assert.equal(notifications.settings.channels.email,false);assert.equal(notifications.scheduler,false);
+ assert.equal((await fetch(base+'/api/notify')).status,401);
+ assert.equal((await fetch(base+'/notify-sw.js')).status,401);
+ const sw=await fetch(base+'/notify-sw.js',{headers});assert.equal(sw.status,200);assert.match(await sw.text(),/notificationclick/);
+ assert.equal((await fetch(base+'/api/notify/settings',{method:'POST',headers:{...apiHeaders,origin:'https://untrusted.example'},body:'{}'})).status,403);
+ assert.equal((await fetch(base+'/api/notify/settings',{method:'POST',headers:apiHeaders,body:JSON.stringify({...notifications.settings,digestEnabled:false})})).status,200);
  const dh=await (await fetch(base+'/api/deals',{headers})).json();assert.ok(dh.groups.some(g=>g.id==='hw:1167136'));assert.equal(dh.groups[0].lowest.price,100);
  assert.equal((await fetch(base+'/api/deals')).status,401);
  assert.equal((await fetch(base+'/api/deals/alert',{method:'POST',headers:{...apiHeaders,origin:'https://untrusted.example'},body:'{}'})).status,403);

@@ -1,4 +1,4 @@
-# Petrov Gaming Dashboard — VPS Edition v1.6.0 — Deal Hunter
+# Petrov Gaming Dashboard — VPS Edition v1.7.0 — Notification Center+
 
 Een zelfstandige Nederlandse, privé-webapp met dezelfde dashboardindeling als het bestaande ChatGPT-dashboard. De server gebruikt Node.js 22.13+ (22.24 aanbevolen), SQLite en een eventueel bestaande lokale Ollama-server. Geen OpenAI-API-key, npm-package-download of cloudhosting nodig voor de kernapp. De optionele claimer vereist Playwright en Chromium. Internet is wel vereist voor live winkel- en nieuwsgegevens. De bestaande ChatGPT-site en vier berichten blijven onveranderd; deze VPS draait onafhankelijk.
 
@@ -12,6 +12,71 @@ Een zelfstandige Nederlandse, privé-webapp met dezelfde dashboardindeling als h
 - Gamescom: de officiële voucherpagina wordt gecontroleerd. De beschikbaarheid per ticketoptie, losse tickets en live datum-specifieke hotelprijzen zijn niet betrouwbaar via een eenvoudige websiteparser; voeg die handmatig toe met datum, prijs, voorwaarden en bron. Geen verzonnen voorraad.
 - Ramageddon: prijsmetingen voor het RAM-onderdeel uit de catalogus plus nieuwsfeeds; aanvullende consumer-DDR5 benchmarks kunnen via catalog.json worden toegevoegd.
 - Claim CSV van Free Game Claimer wordt op de privé-VPS opgeslagen en tussen apparaten gedeeld. Bestaande browserclaims uit v1.0.0 worden bij openen van dezelfde origin samengevoegd zonder de originele lokale kopie te verwijderen. Automatische claims via de optionele VPS-worker staan standaard uit.
+
+## Nieuw in v1.7.0 — Notification Center+
+
+- Bestaande inbox, ongelezen teller en prijsalarmen behouden. Nieuwe filters op categorie, tekst en ongelezen status; de nieuwste 500 worden gepagineerd weergegeven. Oudere meldingen blijven in SQLite staan.
+- Meldingen van prijsalarmen (inclusief Deal Hunter), Gamescom en bevestigde/handmatige claims worden hergebruikt. Een nieuwe, optionele dagelijkse samenvatting (standaard 20:00 Nederlandse tijd) telt de opgeslagen meldingen van die dag en noemt de laatst beschikbare briefing. Geen extra AI-aanroep.
+- Bijna verlopen giveaways: waarschuwing standaard binnen 24 uur (instelbaar 6/12/24/48). Alleen bekende eindtijden met expliciete tijdzone, een recente broncontrole (maximaal 30 uur) en een nog niet als geclaimd/bekend bezit gemarkeerde titel. Epic via de gewone briefingfeed, Claimer via zijn opgeslagen broncontrole, GamerPower alleen wanneer een ondubbelzinnige eindtijd beschikbaar is. Controleer altijd de winkel; geen deadline afleiden uit vage tijdtekst. Onbekende Steam-deadlines krijgen geen fictieve waarschuwing.
+- Kanalen: SMTP-e-mail, Discord-webhook, Hux-bot via de officiële kanaalbericht-API en Web Push via de browser. Alle externe kanalen staan standaard uit, met aparte opt-in en categorieën. Geen bestaande meldingen doorsturen bij activering. E-mail/Discord/Hux ontvangen titel en details van gekozen categorieën plus dashboardlink, niet de bron-URL. Gebruik privékanalen en deel geen gevoelige gegevens. Push toont standaard alleen een algemene melding; details op vergrendelscherm zijn optioneel.
+- Nieuwe SQLite-keys onder `notify/*` en aparte tabel `notification_outbox`. Persistente verzendwachtrij, deduplicatie per melding + kanaal + bestemming, retries (1, 5, 15, 60 minuten, max. 5 pogingen; Retry-After gerespecteerd tot 24 uur). Verlopen giveawaywaarschuwingen, meldingen ouder dan 48 uur en uitgeschakelde/gewijzigde bestemmingen worden niet alsnog verzonden. Een crash tussen acceptatie door een extern kanaal en lokaal opslaan kan bij een herpoging incidenteel een dubbel bericht veroorzaken; dit is geen exact-once aflevergarantie. Geaccepteerd door kanaal betekent niet gegarandeerd afgeleverd of gelezen.
+- Testmelding, kanaalstatus, apparaatbeheer en laatste 100 verzendpogingen zichtbaar. De scheduler voert elke 20 seconden de wachtrijcontrole uit, onafhankelijk van de reguliere bronbriefing. `DISABLE_SCHEDULER=1` pauzeert ook externe verzendingen en automatische samenvattingen.
+- Geheimen staan in de bestaande .env (chmod 600); niet in de webinterface of repository. Push-endpoints en encryptiesleutels staan in de beschermde SQLite-database, nooit in de status-API. Bij wijziging van bestemming/VAPID moet je het kanaal opnieuw bevestigen. Er is geen offline cache van persoonlijke gegevens.
+
+### Kanalen activeren op de VPS
+
+De basisapp blijft zonder optionele npm-pakketten werken. Voor SMTP en Web Push installeer je de vastgelegde dependencies:
+
+```bash
+cd /opt/petrov-gaming    # jouw werkelijke pad
+npm ci --prefix notify --omit=dev
+```
+
+Voeg de gewenste instellingen aan je **bestaande** .env toe (niet overschrijven met .env.example).
+
+**E-mail (SMTP):** ondersteund op poort 465 (direct TLS), 587 of 2525 (verplicht STARTTLS). Certificaatcontrole blijft aan. Stel in:
+
+```dotenv
+SMTP_HOST=mail.example.com
+SMTP_PORT=587
+SMTP_USER=je_smtp_gebruiker
+SMTP_PASSWORD=je_smtp_wachtwoord
+SMTP_FROM=gaming@example.com
+NOTIFY_EMAIL=jouw_email@example.com
+```
+
+**Discord:** maak een incoming webhook in het gewenste privékanaal. Gebruik de volledige officiële discord.com webhook-URL:
+
+```dotenv
+DISCORD_WEBHOOK_URL=
+```
+
+De integratie gebruikt de officiële Execute Webhook API met uitgeschakelde mentions.
+
+**Hux:** maak of gebruik een bot met rechten om in het gewenste kanaal berichten te sturen. De integratie gebruikt de Bot-authorization van jouw eerder aangeleverde Hux API-specificatie (geen veronderstelde native webhook).
+
+```dotenv
+HUX_BOT_TOKEN=
+HUX_CHANNEL_ID=
+```
+
+**Web Push:** zorg voor HTTPS en een browser die PushManager en serviceworkers ondersteunt. Maak eenmalig VAPID-sleutels aan:
+
+```bash
+npm run notify:keys
+```
+
+Zet de twee geretourneerde regels in je .env en voeg een geldige contactmail toe:
+
+```dotenv
+VAPID_SUBJECT=mailto:gaming@example.com
+VAPID_PUBLIC_KEY=
+VAPID_PRIVATE_KEY=
+```
+
+Bewaar dezelfde sleutels bij updates en zorg dat ze in de privébackup zitten. Verander je sleutels, meld de browsers opnieuw aan. Push ondersteunt gangbare Google/Mozilla/Apple/Windows pushdiensten; onbekende endpoint-hosts worden geweigerd. Ondersteuning hangt af van je browser/platform.
+
+Herstart de service (bijv. `pm2 restart petrov-gaming`). Open **Meldingen → Kanaalinstellingen**, activeer de gewenste kanalen en categorieën, en gebruik Testmelding. Voor push eerst **Pushapparaten → Dit apparaat aanmelden**, geef expliciete browsertoestemming en activeer vervolgens Browserpush in Kanaalinstellingen. Bekijk **Verzendstatus** voor eventuele mislukte pogingen. Echte verzendingen zijn nog niet getest met jouw VPS, mailbox, Discord/Hux-account of browser; de geautomatiseerde tests simuleren deze transports en controleren de daadwerkelijke webpushversleuteling zonder externe verzending.
 
 ## Nieuw in v1.6.0 — Deal Hunter
 
@@ -159,12 +224,16 @@ umask 077
 tar -czf "$HOME/petrov-gaming-backup-$(date +%Y%m%d-%H%M%S).tar.gz" .
 
 # Installeer alleen programmabestanden; bewaar .env, data en eigen catalogus.
-cp "$SRC"/{server.mjs,logic.mjs,smart.mjs,upgrade.mjs,gamescom.mjs,assistant.mjs,library.mjs,gemini.mjs,deals.mjs,collectors.mjs,storage.mjs,dashboard.html,package.json,README.md,.gitignore} .
+cp "$SRC"/{server.mjs,logic.mjs,smart.mjs,upgrade.mjs,gamescom.mjs,assistant.mjs,library.mjs,gemini.mjs,deals.mjs,notifications.mjs,notify-sw.js,collectors.mjs,storage.mjs,dashboard.html,package.json,README.md,.gitignore} .
 rm -f assistant-mcp.mjs
 mkdir -p claimer
 cp "$SRC"/claimer/{core.mjs,discovery.mjs,browser.mjs,worker.mjs,package.json} claimer/
 cp "$SRC"/deploy/claimer.ecosystem.cjs deploy/
 cp "$SRC"/test/*.test.mjs test/
+mkdir -p notify
+cp "$SRC"/notify/{keys.mjs,transport.mjs,package.json,package-lock.json} notify/
+# Optioneel voor SMTP en Browserpush:
+# npm ci --prefix notify --omit=dev
 npm test
 # Ga alleen verder als alle tests slagen.
 
@@ -174,7 +243,7 @@ pm2 logs petrov-gaming --lines 50
 # OF: sudo systemctl start petrov-gaming
 ```
 
-**Behoud** de bestaande `.env`, `data/`, eigen `catalog.json`, eventuele privéseedbestanden, proxyconfiguratie en bestandsrechten. Controleer dat `STEAM_ID` in je bestaande .env staat; de openbare code bevat geen persoonlijke SteamID als standaard. Als DATABASE_PATH buiten de installatiemap staat, maak met de service gestopt óók daarvan een back-up inclusief eventuele WAL/SHM-bestanden. Controleer alle bestaande pagina's en de nieuwe Deal Hunter-pagina. Voor rollback stop de service, herstel alleen de oude programmabestanden en start weer; laat de database ongemoeid als je nieuwe data wilt behouden.
+**Behoud** de bestaande `.env`, `data/`, eigen `catalog.json`, eventuele privéseedbestanden, proxyconfiguratie en bestandsrechten. Controleer dat `STEAM_ID` in je bestaande .env staat; de openbare code bevat geen persoonlijke SteamID als standaard. Als DATABASE_PATH buiten de installatiemap staat, maak met de service gestopt óók daarvan een back-up inclusief eventuele WAL/SHM-bestanden. Controleer alle bestaande pagina's en de nieuwe Notification Center+-pagina. Voor rollback stop de service, herstel alleen de oude programmabestanden en start weer; laat de database ongemoeid als je nieuwe data wilt behouden.
 
 ## 1. Installeren op Ubuntu 24.04
 
